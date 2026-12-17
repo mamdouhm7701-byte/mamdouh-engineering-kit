@@ -1,0 +1,14 @@
+---
+description: Prefer the smallest change that solves the requested problem in the place the behavior already lives.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Minimal localized changes
+
+- Fix the defect at the existing owner of the rule. Do not wrap it in a new abstraction.
+- Prefer editing the current function, component, handler, or stored procedure over adding a parallel implementation.
+- Do not add interfaces, base classes, feature flags, or configuration keys unless the repository already uses that mechanism for this case.
+- Match the current error handling. Do not introduce a new exception hierarchy for one call site.
+- If two designs work, choose the one with the smaller diff and the fewer new concepts.

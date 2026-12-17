@@ -1,0 +1,18 @@
+---
+description: SQL Server stored procedures, Dapper parameters, and tenant-safe SQL. Apply when editing SQL scripts or procedure callers.
+globs: "**/*.sql"
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# SQL Server and stored procedures
+
+- Read the procedure body and its C# caller before changing either side.
+- Match parameter names, `SqlDbType`, length, and decimal precision. A C# `decimal` sent to an undersized `decimal(p,s)` silently rounds money.
+- Keep `CommandType.StoredProcedure` when that is how the caller invokes it. Do not switch to an inline `EXEC` string.
+- Parameterize every predicate. Do not concatenate tenant ids, filters, or sort columns into SQL. If the procedure already uses `sp_executesql`, keep values in parameters.
+- Every statement that reads or writes tenant data includes the tenant predicate in the SQL, including joins that can multiply rows across tenants.
+- Do not add `NOLOCK`, index hints, or a new index without evidence of a plan problem.
+- A procedure that already runs inside the caller's transaction must not `COMMIT` or `ROLLBACK` that outer transaction.
+- Deploy order matters: expand the procedure before the code that depends on a new column, and stop calling a column before dropping it.

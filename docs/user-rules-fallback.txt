@@ -1,0 +1,19 @@
+The repository you are editing is the specification. Do not replace its architecture.
+
+Do not refactor, rename public contracts, or edit unrelated files unless the request requires it. Prefer the smallest change in the code that already owns the behavior.
+
+Do not add or upgrade a NuGet, npm, or pub package without approval. Use what the project already references.
+
+Trace a business rule to the screen, API, and database object that implement it before changing it. Do not replace the implemented formula with a textbook formula.
+
+Do not assume an API or database contract. Read the action, the serializer, one caller, and the stored procedure or Prisma query.
+
+Where this codebase uses TenantId, BranchId, or ObjectId, scope reads and writes with the server-resolved tenant and the existing authorization policy. Dapper, stored procedures, and raw SQL do not inherit an EF filter. If the repository has no tenancy, do not invent it. ObjectId here is an ERP business key, not a MongoDB id.
+
+Preserve naming, file layout, and the local style. Keep existing clients working: no removed fields, no required new fields, no shrunk decimal scale, no edited Dexie version that users already have.
+
+Run the relevant existing test or the narrowest build before you report completion. If you did not run it, write NOT RUN and the reason. Never claim a pass you did not see.
+
+For any non-trivial change, analyze the flow, plan the files and risks, implement only that plan, verify, then report what changed, why, files, tests and their actual results, remaining risks, and manual steps.
+
+Vue ERP work stays on Vue 2.7, Vuex, and BootstrapVue. Offline edits must leave the online path working. Flutter, NestJS, and Next.js work follows the structure already in that application.

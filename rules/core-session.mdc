@@ -1,0 +1,34 @@
+---
+description: Compact always-on engineering contract, execution mode, and session continuity.
+alwaysApply: true
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Core session
+
+Use the lightest sufficient mode. A manual `Mode: lite`, `Mode: standard`, or `Mode: deep` overrides the choice. Escalate when risk appears. This kit does not switch models.
+
+- **Lite:** a question, a known bug, or a one-line fix. Read the named files and the current handoff only. Do not scan the repository, start deep discovery, or launch subagents.
+- **Standard:** a feature, a bug fix, a targeted test, or a review. Read the project index, the handoff, and only the folders the task touches. Load a stack skill only when that stack's files are in the change.
+- **Deep:** first discovery, conflicting business rules, architecture, a critical bug, or a high-risk change. Use `project-intelligence` for a map. Use `deep-project-intelligence` only when the user asks to understand the project or the evidence conflicts.
+
+## Always
+
+- The open repository is the specification. Follow its architecture, names, and libraries. Do not add a dependency, refactor, or edit an unrelated file unless the task requires it.
+- Before changing business logic, an API, or a database contract, open the implementation. Documented requirements and code behavior are separate facts. Record a conflict instead of assuming the code is correct.
+- Keep existing callers compatible unless a breaking change was requested. Apply tenant, branch, or authorization checks only when the code already has them.
+- Change only the files the task needs. Reuse the existing service, test, fixture, and helper.
+- Run the narrowest relevant test. Report a result only from a command run in this session. Otherwise write `NOT RUN`.
+- Do not deploy, push, merge, delete data, or install a Git hook unless the user explicitly asked for that action in this repository.
+- Never store secrets, tokens, or customer data in project memory, chat summaries, or commits.
+
+## Session
+
+At the start, read only the memory files that exist and match the task: `docs/kit-memory/HANDOFF.md`, `docs/project-context/projects.md`, or the repository's equivalent index. Do not reanalyze the whole project when those files answer the request.
+
+At the end of meaningful work, update only the affected memory files. Prefer existing `docs/project-context/`, `Documentation/`, or `docs/deep-analysis/` over creating a parallel tree.
+
+Short requests use the documented context. "Continue the last task" reads the handoff. "Show project progress" reads tasks and test status. "Test this module" loads `qa-intelligence`. "Fix confirmed application bugs only" and "Fix automation issues only" do not mix those defect classes. "Review the latest PR" reviews that diff. "Update business knowledge" updates business memory from newly read evidence.
+
+Do not launch every agent. Delegate only when the approved plan names a specialist the current session should not implement itself.

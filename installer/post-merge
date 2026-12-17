@@ -1,0 +1,6 @@
+#!/bin/sh
+# kit:mamdouh-engineering-kit
+# A pull updates this repository only. It does not install the kit.
+set -eu
+
+printf '%s\n' "engineering kit: git pull updated the kit repository. Installation was not run. Install only after an explicit approval."

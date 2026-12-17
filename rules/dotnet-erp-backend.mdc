@@ -1,0 +1,17 @@
+---
+description: ASP.NET Core, MediatR, Mapster, EF Core, and Dapper constraints for the existing ERP API. Apply when editing C# backend files. The repository's pattern wins.
+globs: "**/*.cs,**/*.csproj"
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# .NET ERP backend
+
+- Confirm the host style (`Program.cs` or `Startup`) and the DI registration before adding a service.
+- If handlers are registered by assembly scan, put a new MediatR handler in a scanned assembly. Find the behavior pipeline before adding a behavior.
+- Use Mapster the way the project already does (`IRegister`, `Adapt`, or `ProjectToType`). Do not add AutoMapper.
+- Keep the current split between EF Core and Dapper. Do not rewrite a stored-procedure call into EF, or an EF aggregate into Dapper, unless the task is that rewrite.
+- Pass `CancellationToken` only if the surrounding methods already pass it.
+- Reuse the existing tenant accessor, current-user service, and exception-to-response mapping. Do not read `TenantId` from the body when the existing filter reads it from the authenticated user.
+- Do not change a DI lifetime. A scoped DbContext captured by a singleton is a defect; report it instead of "fixing" unrelated registrations.

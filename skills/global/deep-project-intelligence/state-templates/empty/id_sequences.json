@@ -1,0 +1,14 @@
+{
+  "schema_version": "pi-v2.0",
+  "updated_at": "2026-12-08T01:44:10Z",
+  "sequences": {
+    "CLM": 0,
+    "EVD": 0,
+    "INV": 0,
+    "APR": 0,
+    "EXE": 0,
+    "VER": 0,
+    "REQ": 0,
+    "SNP": 0
+  }
+}

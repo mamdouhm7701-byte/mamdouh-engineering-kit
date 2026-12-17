@@ -1,0 +1,18 @@
+---
+description: Vue 2.7, Vuex, and BootstrapVue constraints for the ERP client. Do not upgrade the file to Vue 3 or introduce another component library.
+globs: "**/*.vue"
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Vue 2.7 ERP frontend
+
+- Stay on Vue 2.7. Do not use Vue 3-only APIs, `bootstrap-vue-next`, Vuex 4, or Pinia.
+- Match the component style already in the file. Do not convert Options API to Composition API as part of another change.
+- Vue 2 still requires a single root element. New reactive object keys need `this.$set` or `Vue.set`.
+- Mutations stay synchronous. HTTP and Dexie calls stay in actions or the existing service layer, not in mutations.
+- Reuse the shared ERP component, mixin, filter, or API service. Search for it before creating a new one.
+- Use the BootstrapVue control the screen already uses (`b-table`, `b-form-input`, `b-modal`). Do not introduce a second grid or modal library.
+- Do not change a Vuex mutation name, event name, or route name that other screens listen to.
+- A hidden button is not authorization. The API must enforce the same rule.

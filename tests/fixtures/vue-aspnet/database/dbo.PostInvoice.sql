@@ -1,0 +1,5 @@
+CREATE PROCEDURE dbo.PostInvoice
+AS
+BEGIN
+  SELECT 1;
+END

@@ -1,0 +1,14 @@
+---
+description: Do not add, upgrade, or replace packages, NuGet references, or NuGet/npm/pub dependencies without explicit approval.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# No new dependencies without approval
+
+- Do not add or upgrade NuGet, npm, pnpm, yarn, pub, or Maven packages.
+- Do not add a new analyzer, source generator, logging framework, mapper, validator, or UI library.
+- Use libraries already referenced by the project. Search the project file and lockfile before concluding something is missing.
+- A polyfill or helper that belongs in the existing shared project is not a new dependency. Duplicating that helper is worse than reusing it.
+- If the task cannot be done with the current dependencies, stop and ask. Do not install the package and continue.

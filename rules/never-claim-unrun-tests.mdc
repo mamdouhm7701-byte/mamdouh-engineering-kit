@@ -1,0 +1,14 @@
+---
+description: Report test results only from commands that were actually run in this session.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Never claim tests passed without running them
+
+- A test result is valid only when this session executed the command and read its exit code and summary.
+- If a command was not run, write `NOT RUN` and the reason. Do not write "should pass" or "tests look fine."
+- Quote the command, the exit code, and the relevant summary line. Do not invent counts.
+- A failed test stays failed in the report until a later command in this session shows it passing.
+- Do not treat a previous conversation, a green CI badge you did not check, or a skipped project as a pass.

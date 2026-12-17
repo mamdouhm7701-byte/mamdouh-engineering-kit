@@ -1,0 +1,18 @@
+---
+description: NestJS and Prisma constraints for the modern Node API. Use when editing Nest modules, providers, or Prisma schema and migrations. Do not introduce a second ORM or a parallel module layout.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# NestJS and Prisma
+
+Use this rule for NestJS modules, controllers, providers, and Prisma. If the repository is not NestJS, ignore it.
+
+- Add a provider to the module that already owns that area. Do not create a new module for one class when an existing module fits.
+- Use the existing auth guard and decorator. Do not read a tenant id from the body when the guard already puts it on the request.
+- Validate with the pipe and DTO library the project already uses. Do not add class-validator or Zod if it is not already a dependency.
+- Prisma is the data access path when `schema.prisma` exists. Do not add TypeORM or a second client.
+- Put schema changes in a new Prisma migration. Do not edit a migration that has already been applied.
+- Use `Prisma.sql` or a parameterized `$queryRaw`. Do not use `$queryRawUnsafe` with concatenated input.
+- Multi-step writes that must succeed together use the existing `prisma.$transaction` pattern.

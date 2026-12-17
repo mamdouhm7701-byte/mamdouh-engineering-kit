@@ -1,0 +1,4 @@
+name: field_app
+dependencies:
+  flutter:
+    sdk: flutter

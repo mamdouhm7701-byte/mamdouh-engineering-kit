@@ -1,0 +1,21 @@
+---
+description: Delivery lifecycle, Clean Code, and SOLID, applied through the control flow and style the open file already uses.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Engineering practice
+
+A non-trivial change follows the lifecycle in `engineering-workflow`: understand the current behavior, plan, implement, verify with the existing test or build, review, and release only through the push gate. A typo stays a one-line edit.
+
+Apply Clean Code and SOLID to the file that is open. They do not authorize a new architecture. When one of these checks disagrees with that file, follow the file and note the disagreement.
+
+- Follow the same control flow. Call the next function, service, or procedure the way the current path already calls it. Do not add a parallel path.
+- Match the names, casing, and function size of the surrounding code. A new function does one job that the neighboring function would also keep in one place.
+- Do not leave dead code, a commented-out block, or a second copy of the same logic in the change. Do not restyle lines the task does not need.
+- Single responsibility: put the change in the module that already owns the rule. Do not split one caller into a new type.
+- Open for extension: add a case, handler, or branch beside the existing ones. Do not add a plugin system or a base class for one caller.
+- Substitution: a new implementation must accept the inputs and return the results the current caller already expects.
+- Interface use: depend on the interface the neighboring class already takes. Do not add an interface the repository does not use for this case.
+- Dependency direction: construct collaborators the way the neighboring class constructs them. Do not add a container or a factory for one caller.

@@ -1,0 +1,15 @@
+---
+description: Keep existing API, database, and offline clients working unless a breaking change was explicitly requested.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Backward compatibility
+
+- Existing route templates, verbs, and success payloads stay valid for current callers.
+- Additive optional fields are the default. Removing, renaming, or retyping a field requires an explicit request.
+- Database changes follow expand then contract. Do not drop or rename a column the current application still reads.
+- A stored-procedure change must still accept the parameters the current C# caller sends.
+- Offline clients may sync older payloads. Do not require a new required field in data that Dexie may still have stored.
+- When a break is requested, name the callers and migrations that must ship in the same change.

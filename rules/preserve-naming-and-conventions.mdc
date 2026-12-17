@@ -1,0 +1,14 @@
+---
+description: Preserve the naming, file layout, and coding conventions already used in the touched area.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Preserve naming and coding conventions
+
+- Match the surrounding file: casing, async suffix, nullable annotations, `var` usage, and how services are named.
+- Place a new file next to the files it belongs with. Do not create a new top-level folder for one type.
+- Match Vue in that file: Options API or Composition API, Vuex style, and existing BootstrapVue controls.
+- Match test names and the existing test framework. Do not add a second test stack.
+- Keep formatting consistent with the edited block. Do not reformat the whole file.

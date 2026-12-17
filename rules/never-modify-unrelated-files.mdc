@@ -1,0 +1,14 @@
+---
+description: Do not modify files that are not required for the requested change.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Never modify unrelated files
+
+- Before editing, list the files you expect to change. Stick to that list.
+- Do not modify lockfiles, generated clients, `dist`, `bin`, `obj`, or migration snapshots unless the task requires it.
+- Do not delete unused usings or fix neighboring warnings in files you were not asked to change.
+- If a formatter or generator rewrites unrelated files, restore those hunks before reporting completion.
+- A file is related only when the requested behavior fails without that edit.

@@ -1,0 +1,11 @@
+{
+  "name": "tasks",
+  "dependencies": {
+    "react": "18.3.1",
+    "express": "4.19.2"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "jest"
+  }
+}

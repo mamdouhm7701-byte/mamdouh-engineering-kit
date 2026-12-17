@@ -1,0 +1,14 @@
+---
+description: Prove API and database contracts from the implementation before changing or calling them.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Never assume API or database contracts
+
+- Read the action, DTO, serializer settings, and one existing caller before changing a response.
+- Read the stored procedure or Prisma query before changing its caller. Parameter names, lengths, precision, and result-set order are part of the contract.
+- Do not infer JSON names. Check whether the project uses Newtonsoft or System.Text.Json and what its casing policy is.
+- Do not add a required field, rename a property, or change a status code unless the task says to make a breaking change.
+- EF global query filters do not apply to Dapper or `FromSqlRaw`. Confirm tenant filters in the SQL itself.

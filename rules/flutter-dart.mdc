@@ -1,0 +1,17 @@
+---
+description: Flutter and Dart constraints. Follow the state-management and layering already in the app. Do not impose a new clean-architecture tree.
+globs: "**/*.dart"
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Flutter and Dart
+
+- Read `pubspec.yaml` and one nearby feature before adding a widget, repository, or use case.
+- Follow the existing state approach (Bloc, Riverpod, Provider, or the local pattern). Do not introduce a second one.
+- Keep the current folder layout. Do not generate `data/domain/presentation` folders the app does not use.
+- Do not change the Dart SDK constraint, `analysis_options.yaml` rules, or formatting of untouched files.
+- Dispose controllers and close streams the way neighboring widgets do.
+- Business rules that also exist on the server stay on the server. The client may mirror a calculation only when the app already does that for this flow.
+- Do not add a pub package. Use what `pubspec.yaml` already depends on.

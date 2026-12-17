@@ -1,0 +1,16 @@
+---
+description: How to write and update project-context, unified, and deep-analysis documentation from verified code. Use when editing docs/project-context, docs/unified, docs/deep-analysis, or recording a behavior change.
+alwaysApply: false
+globs: "docs/project-context/**/*.md,docs/deep-analysis/**/*.md,docs/unified/**/*.md"
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Project documentation
+
+- Write documentation from files you opened. Label each statement `[VERIFIED]`, `[INFERRED]`, `[UNKNOWN]`, or `[NEEDS INVESTIGATION]`.
+- Keep project knowledge in `docs/project-context/`, `docs/unified/`, and `docs/deep-analysis/`. Do not paste a whole document into a Cursor rule, and keep AI operational rules separate from explanatory `docs/unified/` pages.
+- Do not copy secrets, connection strings, or tokens into documentation.
+- Do not overwrite a file marked `<!-- project-intelligence:manual -->` or `<!-- deep-analysis:manual -->`.
+- When a change alters architecture or a business rule, update the existing project-context file (and `docs/unified/` if present) that owns it and say what is still unknown.
+- Do not create an empty document for a topic the repository does not contain, except the required team-grade files named by `project-intelligence` or `deep-project-intelligence`. Those files must exist and may say `N/A — not present in repository` when the repository has none of that thing.

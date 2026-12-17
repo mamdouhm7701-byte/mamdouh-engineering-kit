@@ -1,0 +1,37 @@
+{
+  "schema_version": "pi-v2.0",
+  "aliases": {
+    "VERIFIED": {
+      "evidence_tag": "VERIFIED",
+      "verification_status_hint": "verified"
+    },
+    "INFERRED": {
+      "evidence_tag": "INFERRED",
+      "source_type_hint": "inference"
+    },
+    "UNKNOWN": {
+      "evidence_tag": "UNKNOWN"
+    },
+    "NEEDS INVESTIGATION": {
+      "evidence_tag": "NEEDS INVESTIGATION"
+    },
+    "Implemented": {
+      "reconciliation_v2": "DISCOVERED_AND_VERIFIED"
+    },
+    "Partially Implemented": {
+      "reconciliation_v2": "PARTIALLY_DISCOVERED"
+    },
+    "Missing From Code": {
+      "reconciliation_v2": "MISSING"
+    },
+    "Incorrect": {
+      "reconciliation_v2": "CONFLICTING"
+    },
+    "Impossible To Verify": {
+      "reconciliation_v2": "NOT_VERIFIABLE_FROM_REPOSITORY"
+    },
+    "Different Code Version": {
+      "reconciliation_v2": "SOURCE_VERSION_DRIFT"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+---
+description: IndexedDB, Dexie, service worker, and local sync worker constraints. Offline edits must keep the online path working.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Offline-first client
+
+Use this rule when the change touches IndexedDB, Dexie, a service worker, the local worker, or the sync queue.
+
+- Read the current Dexie schema and the online API call before changing either.
+- Add a new Dexie `version(n)`, do not edit an already shipped `stores()` definition. Keep the primary key and existing indexes stable.
+- Partition offline data by the same tenant key the server uses. A shared database without a tenant key leaks another tenant's cached rows on a shared device.
+- Do not cache authenticated ERP API responses in a service-worker cache. Network-first, or the existing policy, for tenant data.
+- Do not change `skipWaiting` or `clientsClaim` behavior in a feature change. That reloads open ERP sessions.
+- Sync payloads stay compatible with rows already stored locally. A new required field breaks clients that have not synced.
+- The online screen must still work when IndexedDB is empty, quota is exceeded, or the worker is not registered.
+- Keep the existing conflict policy. Do not invent last-write-wins or CRDTs.

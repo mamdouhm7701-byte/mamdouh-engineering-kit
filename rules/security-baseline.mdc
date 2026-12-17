@@ -1,0 +1,15 @@
+---
+description: Baseline security constraints for secrets, authentication, and input. Use when a change touches auth, queries, files, logging, or configuration.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Security baseline
+
+- Do not read a secret file in order to paste it into chat, a commit, or `docs/project-context/`.
+- Do not weaken authentication, authorization, or TLS to make a change easier.
+- Do not trust an identity, tenant, or branch id sent by the client unless the existing endpoint already resolves it that way. Where the tenant rule applies, follow that rule.
+- Do not build SQL, shell commands, or HTML from concatenated input when the project already parameterizes that call.
+- Do not disable a certificate check, a CSRF control, or an authorization filter for a test.
+- If a file cannot be inspected safely, name it and leave it unread.

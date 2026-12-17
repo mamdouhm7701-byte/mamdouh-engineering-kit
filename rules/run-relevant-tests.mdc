@@ -1,0 +1,14 @@
+---
+description: Run the narrowest relevant tests before reporting a code change complete.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Run relevant tests before reporting completion
+
+- Run the existing test that covers the change. Use `dotnet test` with a filter, the project's npm script, or `flutter test` for the affected target.
+- If no test exists, say so. Add a test only in the framework the repo already uses, and only when it fits the change.
+- Do not start a new test project or add a test package.
+- A build of the touched project is the fallback when the repo has no test for that behavior. Say that it was a build, not a test.
+- UI behavior that tests do not cover still needs the closest check available: the existing test, a focused build, or a stated manual gap.

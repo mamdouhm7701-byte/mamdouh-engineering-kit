@@ -1,0 +1,14 @@
+---
+description: Trace the implemented business rule, including its calculations and side effects, before changing it.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Trace business logic before changing it
+
+- Find every place that calculates or persists the rule: UI, API, handler, stored procedure, trigger, and offline queue.
+- Write down the rule as the code implements it, with file paths. Do not substitute the textbook formula.
+- Identify side effects: stock, ledger, invoice status, audit row, outbox message, cache, and sync record.
+- Call out rounding, tax inclusivity, discount order, null branch, and posted-document immutability when those appear in the traced code.
+- If the UI and the database disagree, report both paths. Do not "fix" the disagreement unless the task asks for that.

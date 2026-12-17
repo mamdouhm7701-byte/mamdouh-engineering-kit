@@ -1,0 +1,15 @@
+---
+description: The existing codebase is the specification. Do not replace its architecture with a preferred pattern.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Existing codebase is the specification
+
+- Read the code that already implements the behavior before proposing a change.
+- Copy the local pattern for layers, errors, logging, validation, and data access.
+- Do not introduce Clean Architecture, CQRS, a repository layer, or a new folder layout because it is familiar.
+- If MediatR, Mapster, Dapper, Vuex, Dexie, Prisma, or React Hook Form is absent, do not add it.
+- When the code and a general best practice disagree, follow the code and note the disagreement.
+- Any language, framework, or database already in the repository is in scope. Use a stack skill only when its files are present. When they are absent, follow the files that are present.

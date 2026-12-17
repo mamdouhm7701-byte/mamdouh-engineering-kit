@@ -1,0 +1,15 @@
+---
+description: When the codebase uses TenantId, BranchId, ObjectId, or an authorization policy, validate them on every read and write. Do not invent them in an application that has none.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Validate tenant, branch, and authorization
+
+- Search before assuming. If this repository has no tenant, branch, or authorization concept, say so and do not add one.
+- Where `TenantId` exists, every query, command, cache key, file path, job, and offline store that reads tenant data must be scoped with the server-resolved tenant. Do not trust a tenant id sent by the client unless existing code already does that for this endpoint.
+- Where `BranchId` exists, preserve its null meaning. Do not treat a null branch as "all branches" or as "current branch" unless the surrounding queries do that.
+- `ObjectId` in this ERP is a business key, not a MongoDB id. Confirm what it identifies before using it in a filter or a permission check.
+- Authorization belongs in the same mechanism the endpoint already uses: policy, filter, middleware, or procedure. A UI hide is not authorization.
+- Dapper, stored procedures, and `FromSqlRaw` bypass EF query filters. The SQL itself must contain the tenant predicate.

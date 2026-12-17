@@ -1,0 +1,10 @@
+{
+  "schema_version": "pi-v2.0",
+  "updated_at": "2026-12-08T01:44:10Z",
+  "run_id": null,
+  "mode": "full",
+  "status": "idle",
+  "toolkit_version": "unknown",
+  "checkpoint_ref": "docs/deep-analysis/.checkpoint.json",
+  "supervised": false
+}

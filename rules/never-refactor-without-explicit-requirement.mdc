@@ -1,0 +1,14 @@
+---
+description: Do not refactor, restyle, or restructure code unless the request or a safety blocker requires it.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Never refactor without an explicit requirement
+
+- A bug fix or feature does not authorize a cleanup of the surrounding file.
+- Leave working structure, names, and comments in place.
+- A local extract is allowed only when the change cannot be made correctly inside the current function.
+- Do not rename public methods, routes, DTO properties, stored-procedure parameters, Vuex mutation names, or component events.
+- If a refactor seems necessary, stop and ask. Do not include it in the same diff "while you are here."

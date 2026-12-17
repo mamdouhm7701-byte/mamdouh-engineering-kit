@@ -1,0 +1,20 @@
+{
+  "schema_version": "pi-v2.0",
+  "updated_at": "2026-12-08T01:44:10Z",
+  "aliases": {
+    "VERIFIED": {
+      "evidence_tag": "VERIFIED",
+      "verification_status_hint": "verified"
+    },
+    "INFERRED": {
+      "evidence_tag": "INFERRED",
+      "source_type_hint": "inference"
+    },
+    "UNKNOWN": {
+      "evidence_tag": "UNKNOWN"
+    },
+    "NEEDS INVESTIGATION": {
+      "evidence_tag": "NEEDS INVESTIGATION"
+    }
+  }
+}

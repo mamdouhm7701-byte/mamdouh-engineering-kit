@@ -1,0 +1,14 @@
+---
+description: Logging and error reporting constraints. Use when adding logs, traces, or exception handling.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Observability
+
+- Use the logger the project already has. Do not add a logging framework, an APM package, or a second error pipeline.
+- Do not log passwords, tokens, connection strings, authorization headers, or full request bodies that contain them.
+- Match the existing exception type and the message style at the call site.
+- A new log line must name the operation that failed and the id the code already uses. Do not log an entire entity.
+- Do not swallow an exception that the neighboring code reports.

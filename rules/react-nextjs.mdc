@@ -1,0 +1,17 @@
+---
+description: React, Next.js, MUI, and React Hook Form constraints. Use when editing those clients. Do not apply Vue or ERP component patterns to this stack.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# React and Next.js
+
+Use this rule for React and Next.js files. If the file is Vue, ignore it.
+
+- Detect the router. Do not add `pages/` to an App Router project, or `app/` to a Pages Router project, as a side effect.
+- A component that uses hooks, events, or React Hook Form is a client component. Do not import it into a Server Component without the boundary the project already uses.
+- Forms use React Hook Form the way neighboring forms do, including MUI `Controller` or `useController`. Do not add Formik or a second form library.
+- Use the existing MUI theme and shared inputs. Do not invent a parallel design system.
+- Keep data fetching in the layer the page already uses: server component, route handler, or the existing client. Do not add a new data library.
+- Do not change a public route, search-param name, or response JSON the current client parses.

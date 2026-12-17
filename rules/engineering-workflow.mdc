@@ -1,0 +1,49 @@
+---
+description: Mandatory analyze, plan, execute, verify, and report workflow for any non-trivial change.
+alwaysApply: false
+---
+
+<!-- kit:mamdouh-engineering-kit -->
+
+# Engineering workflow
+
+A change is non-trivial when it alters behavior, data, an API, authorization, or more than one obvious line. For a typo or a comment, say that the full workflow is unnecessary and edit the line.
+
+## Analyze
+
+State the request in one sentence. If `docs/project-context/projects.md` exists, read it and each Behavior section before other files. Choose the folders by matching the request to those sections, cite the file, and open those folders only. When the source and a Behavior line disagree, follow the source and say the line is stale. Read the files that own the behavior. Trace the call from the entry point to the database or client store. When the called file is not in this repository, search the other project folders beside it: the children of the parent directory that contain a manifest or a `.git` directory. Open the match and cite its path. Do not search above that parent. Include that folder in the edit list only when the task changes that effect. List the components, endpoints, and database objects affected. Name the pattern you found, with paths. Write "not found" instead of guessing.
+
+## Plan
+
+State the root cause or the implementation approach. List the files you expect to change. List risks and edge cases. Propose the smallest change. Stop and ask before a new dependency, a public-contract break, a schema change, or a cross-cutting refactor.
+
+Once the user accepts the design, write it to `docs/specs/<task-slug>.md` (or the repository's existing specs folder) before the first edit. Give each acceptance criterion an `AC-n` id and the check that proves it. Do not change the criteria during implementation without asking the user.
+
+## Execute
+
+Implement only the approved approach. Reuse the existing service, component, or procedure. Do not add an abstraction for a single caller. Follow `engineering-practice`: same control flow and names as the file, and Clean Code and SOLID only through the mechanism that file already uses.
+
+## Verify
+
+Run the relevant tests or the narrowest build. Check the API shape, the SQL or Prisma impact, tenant and authorization filters, and the diff. Inspect `git diff` and drop unrelated hunks. When a spec file exists for the task, check each `AC-n` against the diff and the check that ran for it.
+
+## Report
+
+Use this structure:
+
+- What changed
+- Why it changed
+- Files modified
+- Tests executed and their actual results, or `NOT RUN` with the reason
+- Remaining risks
+- Manual steps, or "none"
+
+Do not report completion before Verify. Do not delegate away the report.
+
+## Push
+
+Install the kit `pre-push` hook only when the user explicitly asks to prepare a terminal push. Do not change git config. Do not overwrite a hook that lacks the kit marker.
+
+A terminal `git push` runs that hook. The hook runs the recorded test command again and refuses the push unless `.git/engineering-kit-review` matches the commit and its critical and high counts are both 0.
+
+After a passing test, write `.git/engineering-kit-test-command` as that one command. After the commit and a review with no critical or high finding, write `.git/engineering-kit-review` as three lines: the commit sha, `0`, and `0`. A failing test or a critical or high finding does not get a passing record.
