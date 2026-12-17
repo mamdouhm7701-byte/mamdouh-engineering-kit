@@ -842,14 +842,18 @@ def install_codex(codex_home: Path | None, agents_home: Path | None, dry_run: bo
         print(f"Dry run: would install skills to {skills_dest}")
         print("Dry run: config.toml is not modified.")
         return
-    backup = backup_codex(codex, agents)
+    ensure_owned_destination(skills_dest)
     agents_existed = agents_file.exists()
+    agents_owned_before = agents_existed and MARKER in read_kit_text(agents_file, errors="replace")
+    skills_existed = skills_dest.exists()
+    skills_owned_before = owned(skills_dest)
+    backup = backup_codex(codex, agents)
     try:
         body = read_kit_text(ROOT / "templates" / "codex-AGENTS.md")
         marked = f"<!-- {MARKER} -->\n\n{body}"
         if agents_file.exists():
             text = read_kit_text(agents_file, errors="replace")
-            if MARKER not in text and "Mamdouh Engineering Kit" not in text:
+            if MARKER not in text:
                 print(f"KEEP {agents_file} (existing Codex instructions were left unchanged)")
             else:
                 write_kit_text(agents_file, marked)
@@ -858,23 +862,53 @@ def install_codex(codex_home: Path | None, agents_home: Path | None, dry_run: bo
             codex.mkdir(parents=True, exist_ok=True)
             write_kit_text(agents_file, marked)
             print(f"WRITE {agents_file}")
-        ensure_owned_destination(skills_dest)
         if skills_dest.exists():
             shutil.rmtree(skills_dest)
         skills_dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(ROOT / "skills", skills_dest, ignore=copy_ignore)
         write_kit_text(skills_dest / ".kit-id", KIT_ID + "\n")
     except BaseException:
-        if skills_dest.exists() and (owned(skills_dest) or not (skills_dest / ".kit-id").exists()):
-            shutil.rmtree(skills_dest)
-        if backup is not None:
-            rollback_codex(codex, agents)
-        elif not agents_existed and agents_file.exists() and MARKER in read_kit_text(agents_file, errors="replace"):
-            agents_file.unlink()
-        print("Codex install failed. Previous Codex files were restored when a backup existed.")
+        restore_failed_codex_install(
+            codex,
+            agents,
+            backup,
+            skills_existed,
+            skills_owned_before,
+            agents_existed,
+            agents_owned_before,
+        )
         raise
     print(f"Codex skills installed to {skills_dest}")
     print("Did not modify config.toml.")
+
+
+def restore_failed_codex_install(
+    codex: Path,
+    agents: Path,
+    backup: Path | None,
+    skills_existed: bool,
+    skills_owned_before: bool,
+    agents_existed: bool,
+    agents_owned_before: bool,
+) -> None:
+    skills = agents / "skills" / KIT_ID
+    agents_file = codex / "AGENTS.md"
+    foreign_skills = skills_existed and not skills_owned_before
+    if skills.exists() and not foreign_skills:
+        shutil.rmtree(skills)
+    if backup is not None and (backup / "skills").is_dir() and not skills.exists():
+        skills.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(backup / "skills", skills)
+    if agents_owned_before and backup is not None and (backup / "AGENTS.md").is_file():
+        if not agents_file.exists() or MARKER in read_kit_text(agents_file, errors="replace"):
+            shutil.copy2(backup / "AGENTS.md", agents_file)
+    elif (
+        not agents_existed
+        and agents_file.is_file()
+        and MARKER in read_kit_text(agents_file, errors="replace")
+    ):
+        agents_file.unlink()
+    print("Codex install failed. Existing user files were left in place.")
 
 
 def codex_backup_root(codex: Path) -> Path:
@@ -885,7 +919,8 @@ def backup_codex(codex: Path, agents: Path) -> Path | None:
     skills = agents / "skills" / KIT_ID
     agents_file = codex / "AGENTS.md"
     owned_agents = agents_file.is_file() and MARKER in read_kit_text(agents_file, errors="replace")
-    if not skills.exists() and not owned_agents:
+    owned_skills = owned(skills)
+    if not owned_skills and not owned_agents:
         return None
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     destination = codex_backup_root(codex) / stamp
@@ -894,7 +929,7 @@ def backup_codex(codex: Path, agents: Path) -> Path | None:
         destination = codex_backup_root(codex) / f"{stamp}-{suffix}"
         suffix += 1
     destination.mkdir(parents=True)
-    if skills.exists():
+    if owned_skills:
         shutil.copytree(skills, destination / "skills", ignore=copy_ignore)
     if owned_agents:
         shutil.copy2(agents_file, destination / "AGENTS.md")

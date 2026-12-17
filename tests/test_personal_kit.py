@@ -215,6 +215,56 @@ class PersonalKitTests(unittest.TestCase):
             self.assertIn("previous", rule.read_text(encoding="utf-8"))
             self.assertEqual(foreign.read_text(encoding="utf-8"), "keep me\n")
 
+    def test_codex_failure_does_not_delete_user_files(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            codex = Path(temp) / "codex"
+            agents = Path(temp) / "agents-home"
+            foreign_skills = agents / "skills" / "mamdouh-engineering-kit"
+            foreign_skills.mkdir(parents=True)
+            user_skill = foreign_skills / "notes.txt"
+            user_skill.write_text("user skill\n", encoding="utf-8")
+            codex.mkdir()
+            agents_file = codex / "AGENTS.md"
+            agents_file.write_text("Mamdouh Engineering Kit notes from the user\n", encoding="utf-8")
+            (codex / "config.toml").write_text("model = \"keep\"\n", encoding="utf-8")
+            refused = run_kit("install-codex", "--codex-home", str(codex), "--agents-home", str(agents))
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertEqual(user_skill.read_text(encoding="utf-8"), "user skill\n")
+            self.assertEqual(agents_file.read_text(encoding="utf-8"), "Mamdouh Engineering Kit notes from the user\n")
+            self.assertEqual((codex / "config.toml").read_text(encoding="utf-8"), "model = \"keep\"\n")
+
+        with tempfile.TemporaryDirectory() as temp:
+            codex = Path(temp) / "codex"
+            agents = Path(temp) / "agents-home"
+            codex.mkdir()
+            agents_file = codex / "AGENTS.md"
+            agents_file.write_text("user codex rules\n", encoding="utf-8")
+            (codex / "config.toml").write_text("model = \"keep\"\n", encoding="utf-8")
+            installed = run_kit("install-codex", "--codex-home", str(codex), "--agents-home", str(agents))
+            self.assertEqual(installed.returncode, 0, installed.stderr or installed.stdout)
+            skill = agents / "skills" / "mamdouh-engineering-kit" / "global" / "project-memory" / "SKILL.md"
+            skill.write_text(skill.read_text(encoding="utf-8") + "\nprevious\n", encoding="utf-8")
+            spec = __import__("importlib.util").util.spec_from_file_location("kit", KIT)
+            module = __import__("importlib.util").util.module_from_spec(spec)
+            assert spec.loader is not None
+            spec.loader.exec_module(module)
+
+            real_copytree = module.shutil.copytree
+            failed = {"done": False}
+
+            def boom(src, dst, *args, **kwargs):
+                if Path(dst) == agents / "skills" / "mamdouh-engineering-kit" and not failed["done"]:
+                    failed["done"] = True
+                    raise RuntimeError("simulated codex install failure")
+                return real_copytree(src, dst, *args, **kwargs)
+
+            module.shutil.copytree = boom
+            with self.assertRaises(RuntimeError):
+                module.install_codex(codex, agents, False)
+            self.assertIn("previous", skill.read_text(encoding="utf-8"))
+            self.assertEqual(agents_file.read_text(encoding="utf-8"), "user codex rules\n")
+            self.assertEqual((codex / "config.toml").read_text(encoding="utf-8"), "model = \"keep\"\n")
+
     def test_install_scripts_do_not_install_dependencies(self) -> None:
         for relative in ("installer/install.sh", "installer/install.ps1", "installer/resolve-python.ps1"):
             text = (ROOT / relative).read_text(encoding="utf-8")
