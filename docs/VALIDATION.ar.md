@@ -25,6 +25,6 @@
 ## إصلاحات لاحقة
 
 - `python3 scripts/kit.py validate`: نجح. 26 مهارة، 26 قاعدة، 9 وكلاء.
-- `python3 -m unittest discover -s tests -q`: 142 اختباراً، النتيجة OK، واختبار PowerShell واحد متخطى لأن `pwsh` غير موجود.
+- `python3 -m unittest discover -s tests -q`: 143 اختباراً، النتيجة OK، واختبار PowerShell واحد متخطى لأن `pwsh` غير موجود.
 - القاعدة الدائمة بقيت واحدة: `core-session.mdc` بحجم 3329 بايت.
 - لم يُقس استهلاك الرموز داخل Cursor أو Codex.

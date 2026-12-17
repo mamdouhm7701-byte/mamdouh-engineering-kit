@@ -12,6 +12,7 @@ import json
 import os
 import shutil
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -470,24 +471,84 @@ def install_project(profile: str, target: Path) -> None:
         fail("The original kit is already installed in this project and would load twice.")
     validate()
     cursor = target / ".cursor"
-    copied = 0
-    for folder in selected_skills(profile):
-        destination = cursor / "skills" / folder.name
-        if destination.exists():
-            skill = destination / "SKILL.md"
-            if not skill.exists() or MARKER not in read_kit_text(skill, errors="replace"):
-                print(f"SKIP {destination} (exists and is not a kit skill)")
-                continue
-            shutil.rmtree(destination)
-        shutil.copytree(folder, destination, ignore=copy_ignore)
-        copied += 1
-    copied += install_files(
-        (ROOT / "rules" / name for name in PROFILES[profile]["rules"]),
-        cursor / "rules",
-    )
-    copied += install_files((ROOT / "agents").glob("*.md"), cursor / "agents")
+    snapshot = snapshot_project_kit(cursor)
+    try:
+        copied = 0
+        for folder in selected_skills(profile):
+            destination = cursor / "skills" / folder.name
+            if destination.exists():
+                skill = destination / "SKILL.md"
+                if not skill.exists() or MARKER not in read_kit_text(skill, errors="replace"):
+                    print(f"SKIP {destination} (exists and is not a kit skill)")
+                    continue
+                shutil.rmtree(destination)
+            shutil.copytree(folder, destination, ignore=copy_ignore)
+            copied += 1
+        copied += install_files(
+            (ROOT / "rules" / name for name in PROFILES[profile]["rules"]),
+            cursor / "rules",
+        )
+        copied += install_files((ROOT / "agents").glob("*.md"), cursor / "agents")
+    except BaseException:
+        restore_project_kit(cursor, snapshot)
+        print("Project install failed. Previous kit files in this project were restored.")
+        raise
+    finally:
+        shutil.rmtree(snapshot, ignore_errors=True)
     print(f"Installed profile '{profile}' into {cursor} ({copied} files or skills).")
     print("Existing files without the kit marker were left unchanged.")
+
+
+def kit_marked_file(path: Path) -> bool:
+    return path.is_file() and MARKER in read_kit_text(path, errors="replace")
+
+
+def snapshot_project_kit(cursor: Path) -> Path:
+    snapshot = Path(tempfile.mkdtemp(prefix="mamdouh-kit-project-"))
+    skills = cursor / "skills"
+    if skills.is_dir():
+        for folder in skills.iterdir():
+            if folder.is_dir() and kit_marked_file(folder / "SKILL.md"):
+                shutil.copytree(folder, snapshot / "skills" / folder.name, ignore=copy_ignore)
+    for kind in ("rules", "agents"):
+        folder = cursor / kind
+        if not folder.is_dir():
+            continue
+        for path in folder.iterdir():
+            if kit_marked_file(path):
+                destination = snapshot / kind
+                destination.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, destination / path.name)
+    return snapshot
+
+
+def restore_project_kit(cursor: Path, snapshot: Path) -> None:
+    skills = cursor / "skills"
+    kit_skill_names = {path.parent.name for path in (ROOT / "skills").rglob("SKILL.md")}
+    if skills.is_dir():
+        for folder in list(skills.iterdir()):
+            skill = folder / "SKILL.md"
+            partial = folder.name in kit_skill_names and not skill.exists()
+            if folder.is_dir() and (kit_marked_file(skill) or partial):
+                shutil.rmtree(folder)
+    for kind in ("rules", "agents"):
+        folder = cursor / kind
+        if folder.is_dir():
+            for path in list(folder.iterdir()):
+                if kit_marked_file(path):
+                    path.unlink()
+    if (snapshot / "skills").is_dir():
+        skills.mkdir(parents=True, exist_ok=True)
+        for folder in (snapshot / "skills").iterdir():
+            shutil.copytree(folder, skills / folder.name, ignore=copy_ignore)
+    for kind in ("rules", "agents"):
+        source = snapshot / kind
+        if not source.is_dir():
+            continue
+        destination = cursor / kind
+        destination.mkdir(parents=True, exist_ok=True)
+        for path in source.iterdir():
+            shutil.copy2(path, destination / path.name)
 
 
 def verify_install(cursor_home: Path) -> None:
@@ -569,6 +630,11 @@ def restore_failed_cursor_install(home: Path, backup: Path | None) -> None:
         if path.exists():
             shutil.rmtree(path)
     if backup is None:
+        agents = home / "agents"
+        if agents.is_dir():
+            for path in agents.glob("*.md"):
+                if MARKER in read_kit_text(path, errors="replace"):
+                    path.unlink()
         print("Install failed. Partial kit files were removed.")
         return
     if (backup / "plugin").is_dir():
@@ -577,6 +643,7 @@ def restore_failed_cursor_install(home: Path, backup: Path | None) -> None:
     if (backup / "skills").is_dir():
         skills.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(backup / "skills", skills)
+    restore_kit_agents(home, backup)
     print(f"Install failed. Restored the previous kit from {backup}")
 
 
@@ -587,7 +654,11 @@ def backup_root(home: Path) -> Path:
 def backup_install(home: Path) -> Path | None:
     plugin = home / "plugins" / "local" / KIT_ID
     skills = home / "skills" / KIT_ID
-    if not plugin.exists() and not skills.exists():
+    agents = home / "agents"
+    has_agents = agents.is_dir() and any(
+        MARKER in read_kit_text(path, errors="replace") for path in agents.glob("*.md")
+    )
+    if not plugin.exists() and not skills.exists() and not has_agents:
         return None
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     destination = backup_root(home) / stamp
@@ -600,6 +671,17 @@ def backup_install(home: Path) -> Path | None:
         shutil.copytree(plugin, destination / "plugin", ignore=copy_ignore)
     if skills.exists():
         shutil.copytree(skills, destination / "skills", ignore=copy_ignore)
+    agents = home / "agents"
+    if agents.is_dir():
+        copied = False
+        for path in agents.glob("*.md"):
+            if MARKER in read_kit_text(path, errors="replace"):
+                agent_backup = destination / "agents"
+                agent_backup.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, agent_backup / path.name)
+                copied = True
+        if copied:
+            print(f"Backed up kit agents from {agents}")
     print(f"Backup written to {destination}")
     return destination
 
@@ -629,7 +711,22 @@ def rollback_install(cursor_home: Path | None) -> None:
     if (latest / "skills").is_dir():
         skills.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(latest / "skills", skills)
+    restore_kit_agents(home, latest)
     print(f"Rolled back to {latest}")
+
+
+def restore_kit_agents(home: Path, backup: Path) -> None:
+    agents = home / "agents"
+    if agents.is_dir():
+        for path in agents.glob("*.md"):
+            if MARKER in read_kit_text(path, errors="replace"):
+                path.unlink()
+    source = backup / "agents"
+    if not source.is_dir():
+        return
+    agents.mkdir(parents=True, exist_ok=True)
+    for path in source.glob("*.md"):
+        shutil.copy2(path, agents / path.name)
 
 
 def health(cursor_home: Path | None, codex_home: Path | None, agents_home: Path | None) -> None:

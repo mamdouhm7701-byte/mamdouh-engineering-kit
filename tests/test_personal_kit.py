@@ -191,6 +191,30 @@ class PersonalKitTests(unittest.TestCase):
             self.assertFalse((codex / "AGENTS.md").exists())
             self.assertEqual((codex / "config.toml").read_text(encoding="utf-8"), "model = \"keep\"\n")
 
+    def test_project_install_restores_after_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "app"
+            repo.mkdir()
+            first = run_kit("install-project", "--profile", "core", str(repo))
+            self.assertEqual(first.returncode, 0, first.stderr or first.stdout)
+            rule = repo / ".cursor" / "rules" / "core-session.mdc"
+            rule.write_text(rule.read_text(encoding="utf-8") + "\nprevious\n", encoding="utf-8")
+            foreign = repo / ".cursor" / "rules" / "mine.mdc"
+            foreign.write_text("keep me\n", encoding="utf-8")
+            spec = __import__("importlib.util").util.spec_from_file_location("kit", KIT)
+            module = __import__("importlib.util").util.module_from_spec(spec)
+            assert spec.loader is not None
+            spec.loader.exec_module(module)
+
+            def boom(*_args, **_kwargs):
+                raise RuntimeError("simulated project install failure")
+
+            module.install_files = boom
+            with self.assertRaises(RuntimeError):
+                module.install_project("core", repo)
+            self.assertIn("previous", rule.read_text(encoding="utf-8"))
+            self.assertEqual(foreign.read_text(encoding="utf-8"), "keep me\n")
+
     def test_install_scripts_do_not_install_dependencies(self) -> None:
         for relative in ("installer/install.sh", "installer/install.ps1", "installer/resolve-python.ps1"):
             text = (ROOT / relative).read_text(encoding="utf-8")

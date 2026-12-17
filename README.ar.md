@@ -82,6 +82,8 @@ python3 scripts/kit.py install-codex --dry-run
 
 ```bash
 python3 scripts/kit.py rollback --cursor-home "$HOME/.cursor"
+python3 scripts/kit.py uninstall-codex
+python3 scripts/kit.py rollback-codex
 ```
 
 المستودع الشخصي: `https://github.com/mamdouhm7701-byte/mamdouh-engineering-kit`
