@@ -13,16 +13,16 @@ Keep one project's facts inside that repository. Never copy business rules, task
 
 Read, in this order, and stop when the task is answered:
 
-1. `docs/kit-memory/HANDOFF.md` when it exists.
+1. An existing handoff: `HANDOFF.md`, `docs/HANDOFF.md`, or `docs/kit-memory/HANDOFF.md`.
 2. An existing index: `docs/project-context/projects.md`, `PROJECT_MAP.md`, `Documentation/REPOSITORY_MAP.md`, or `AGENTS.md`.
-3. `docs/kit-memory/TASKS.md` and `docs/kit-memory/TEST_STATUS.md` when the user asks for progress or tests.
-4. `docs/kit-memory/BUSINESS_RULES.md` or the existing business docs when the task changes a rule.
+3. Existing task or test files: `TASKS.md`, `TEST_STATUS.md`, or the same names under `docs/kit-memory/`, when the user asks for progress or tests.
+4. Existing business docs: `BUSINESS_RULES.md`, `docs/project-context/business-domains.md`, `docs/project-context/business-workflows.md`, or `docs/kit-memory/BUSINESS_RULES.md`.
 
-Do not open `docs/deep-analysis/` or scan the repository unless those files are missing and the task cannot proceed.
+Do not open `docs/deep-analysis/` or scan the repository unless those files are missing and the task cannot proceed. Do not search a neighboring project unless the user explicitly authorizes that search.
 
 ## Record
 
-Create `docs/kit-memory/` only when the project has no equivalent handoff. If the project already keeps the same facts in another file, update that file and do not create a duplicate.
+Create `docs/kit-memory/` only when the project has no equivalent handoff, task list, decision log, test status, project map, or business-rules file. If an equivalent file already exists, update that file and do not create a duplicate.
 
 After meaningful work, update only what changed:
 

@@ -12,7 +12,7 @@ Do not propose or apply a change until the behavior is visible in the files. "Th
 ## Procedure
 
 1. State the question you are answering in one sentence.
-2. Locate the entry point. Search for the symbol, route, screen, or procedure. Then open the files. If the symbol is not in this repository, search the other project folders beside it: the children of the parent directory that contain a manifest or a `.git` directory. Open the match and cite its path. Do not search above that parent.
+2. Locate the entry point. Search for the symbol, route, screen, or procedure. Then open the files. If the symbol is not in this repository, do not search neighboring project folders unless the user explicitly authorizes that search. When authorized, search one parent level only, open the match, and cite its path.
 3. Walk callers and callees one direction at a time: UI or controller, application service or MediatR handler, EF or Dapper or Prisma, stored procedure, and the offline store if one exists.
 4. Record the convention from the files you opened, not from a template:
    - Where DI is registered, and whether MediatR scans an assembly

@@ -7,8 +7,8 @@ Plan on about five minutes after the repository download and GitHub login are fi
 ## 1. Clone
 
 ```bash
-git clone https://github.com/mohamed-elshaer/plugin-engineering-kit.git
-cd plugin-engineering-kit
+git clone https://github.com/mamdouhm7701-byte/mamdouh-engineering-kit.git
+cd mamdouh-engineering-kit
 ```
 
 ## 2. Install
@@ -26,7 +26,7 @@ Windows PowerShell, from the same folder:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1
 ```
 
-The last line must start with `Verified mamdouh-engineering-kit` and include the version from the `VERSION` file. Current source version: `1.1.0`.
+The last line must start with `Verified mamdouh-engineering-kit` and include the version from the `VERSION` file. Current source version: `1.2.0`.
 
 ## 3. Reload Cursor
 

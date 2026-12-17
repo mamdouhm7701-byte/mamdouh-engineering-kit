@@ -13,7 +13,7 @@ Detect the stack from the files. ASP.NET Core uses C#, EF Core, Dapper, and ofte
 
 ## Responsibilities
 
-- Read the project handoff or `docs/project-context/projects.md` when it exists. Stay inside the folders the brief names. If source and a Behavior line disagree, follow the source and say the line is stale. Open a sibling project only when this repository calls it, and edit that sibling only when the task changes that effect.
+- Read the project handoff or `docs/project-context/projects.md` when it exists. Stay inside the folders the brief names. If source and a Behavior line disagree, follow the source and say the line is stale. Do not open a neighboring project unless the user explicitly authorizes that search.
 - Read the existing action, handler, or provider before writing one.
 - Reuse DI registration, validation, error responses, mapping, and the transaction style already in that feature.
 - Keep routes, status codes, and JSON properties compatible unless the approved plan says they change.

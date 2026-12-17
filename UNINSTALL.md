@@ -73,6 +73,15 @@ Expected: verification fails because the plugin is missing. That is the uninstal
 
 ## Project installs
 
+Codex is separate. From the kit repository:
+
+```bash
+python3 scripts/kit.py uninstall-codex
+python3 scripts/kit.py rollback-codex
+```
+
+`uninstall-codex` removes `~/.agents/skills/mamdouh-engineering-kit` and deletes `~/.codex/AGENTS.md` only when that file contains `kit:mamdouh-engineering-kit`. A foreign `AGENTS.md` stays. Neither command edits `config.toml`. `rollback-codex` restores the latest Codex backup written before an update.
+
 This uninstaller does not walk your projects. If a repository contains kit files under `.cursor/` because someone ran `scripts/install-into-project.sh` and committed them, remove those files in that repository's Git history the way your team removes other committed files. Review the diff so you do not delete rules or skills that did not come from this kit.
 
 ## User rules you pasted

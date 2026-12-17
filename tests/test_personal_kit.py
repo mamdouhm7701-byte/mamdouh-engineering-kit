@@ -56,10 +56,27 @@ class PersonalKitTests(unittest.TestCase):
             self.assertEqual(other.returncode, 0, other.stderr or other.stdout)
             self.assertEqual((first / "AGENTS.md").read_text(encoding="utf-8"), "erp business rule: invoice total\n")
             self.assertEqual((first / "app.txt").read_text(encoding="utf-8"), "keep-erp\n")
+            self.assertTrue((first / "docs" / "kit-memory" / "BUSINESS_RULES.md").is_file())
             (first / "docs" / "kit-memory" / "BUSINESS_RULES.md").write_text("erp only\n", encoding="utf-8")
             second_rules = (second / "docs" / "kit-memory" / "BUSINESS_RULES.md").read_text(encoding="utf-8")
             self.assertNotIn("erp only", second_rules)
             self.assertTrue((second / "AGENTS.md").is_file())
+
+    def test_init_reuses_existing_business_docs(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "app"
+            docs = repo / "docs" / "project-context"
+            docs.mkdir(parents=True)
+            (repo / "HANDOFF.md").write_text("last task: invoice\n", encoding="utf-8")
+            (docs / "business-domains.md").write_text("invoice total\n", encoding="utf-8")
+            (docs / "projects.md").write_text("map\n", encoding="utf-8")
+            result = run_kit("init-project", str(repo))
+            self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+            self.assertIn("REUSE", result.stdout)
+            self.assertFalse((repo / "docs" / "kit-memory" / "HANDOFF.md").exists())
+            self.assertFalse((repo / "docs" / "kit-memory" / "BUSINESS_RULES.md").exists())
+            self.assertFalse((repo / "docs" / "kit-memory" / "PROJECT_MAP.md").exists())
+            self.assertEqual((repo / "HANDOFF.md").read_text(encoding="utf-8"), "last task: invoice\n")
 
     def test_backup_rollback_and_capability_disable(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
@@ -120,6 +137,90 @@ class PersonalKitTests(unittest.TestCase):
         payload = json.loads(result.stdout)
         self.assertEqual(payload["alwaysApplyFiles"], 1)
         self.assertLess(payload["alwaysApplyBytes"], 4500)
+
+    def test_install_refuses_original_kit_and_restores_after_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp) / "cursor"
+            original = home / "plugins" / "local" / "mohamed-senior-engineering-kit"
+            original.mkdir(parents=True)
+            (original / "keep.txt").write_text("original\n", encoding="utf-8")
+            refused = run_kit("install", "--cursor-home", str(home), "--no-cursor-search")
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertIn("already installed", refused.stderr)
+            self.assertEqual((original / "keep.txt").read_text(encoding="utf-8"), "original\n")
+            self.assertFalse((home / "plugins" / "local" / "mamdouh-engineering-kit").exists())
+
+        with tempfile.TemporaryDirectory() as temp:
+            home = Path(temp) / "cursor"
+            home.mkdir()
+            first = run_kit("install", "--cursor-home", str(home), "--no-cursor-search")
+            self.assertEqual(first.returncode, 0, first.stderr or first.stdout)
+            version = home / "plugins" / "local" / "mamdouh-engineering-kit" / "VERSION"
+            version.write_text("previous\n", encoding="utf-8")
+            spec = __import__("importlib.util").util.spec_from_file_location("kit", KIT)
+            module = __import__("importlib.util").util.module_from_spec(spec)
+            assert spec.loader is not None
+            spec.loader.exec_module(module)
+
+            def boom(*_args, **_kwargs):
+                raise RuntimeError("simulated install failure")
+
+            module.write_tree = boom
+            with self.assertRaises(RuntimeError):
+                module.install_user(False, home, False, [], False)
+            self.assertEqual(version.read_text(encoding="utf-8"), "previous\n")
+
+    def test_codex_uninstall_and_rollback_leave_foreign_config(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            codex = Path(temp) / "codex"
+            agents = Path(temp) / "agents-home"
+            codex.mkdir()
+            (codex / "config.toml").write_text("model = \"keep\"\n", encoding="utf-8")
+            installed = run_kit("install-codex", "--codex-home", str(codex), "--agents-home", str(agents))
+            self.assertEqual(installed.returncode, 0, installed.stderr or installed.stdout)
+            skill = agents / "skills" / "mamdouh-engineering-kit" / "global" / "project-memory" / "SKILL.md"
+            skill.write_text(skill.read_text(encoding="utf-8") + "\nprevious\n", encoding="utf-8")
+            updated = run_kit("install-codex", "--codex-home", str(codex), "--agents-home", str(agents))
+            self.assertEqual(updated.returncode, 0, updated.stderr or updated.stdout)
+            rolled = run_kit("rollback-codex", "--codex-home", str(codex), "--agents-home", str(agents))
+            self.assertEqual(rolled.returncode, 0, rolled.stderr or rolled.stdout)
+            self.assertIn("previous", skill.read_text(encoding="utf-8"))
+            removed = run_kit("uninstall-codex", "--codex-home", str(codex), "--agents-home", str(agents))
+            self.assertEqual(removed.returncode, 0, removed.stderr or removed.stdout)
+            self.assertFalse((agents / "skills" / "mamdouh-engineering-kit").exists())
+            self.assertFalse((codex / "AGENTS.md").exists())
+            self.assertEqual((codex / "config.toml").read_text(encoding="utf-8"), "model = \"keep\"\n")
+
+    def test_project_install_restores_after_failure(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "app"
+            repo.mkdir()
+            first = run_kit("install-project", "--profile", "core", str(repo))
+            self.assertEqual(first.returncode, 0, first.stderr or first.stdout)
+            rule = repo / ".cursor" / "rules" / "core-session.mdc"
+            rule.write_text(rule.read_text(encoding="utf-8") + "\nprevious\n", encoding="utf-8")
+            foreign = repo / ".cursor" / "rules" / "mine.mdc"
+            foreign.write_text("keep me\n", encoding="utf-8")
+            spec = __import__("importlib.util").util.spec_from_file_location("kit", KIT)
+            module = __import__("importlib.util").util.module_from_spec(spec)
+            assert spec.loader is not None
+            spec.loader.exec_module(module)
+
+            def boom(*_args, **_kwargs):
+                raise RuntimeError("simulated project install failure")
+
+            module.install_files = boom
+            with self.assertRaises(RuntimeError):
+                module.install_project("core", repo)
+            self.assertIn("previous", rule.read_text(encoding="utf-8"))
+            self.assertEqual(foreign.read_text(encoding="utf-8"), "keep me\n")
+
+    def test_install_scripts_do_not_install_dependencies(self) -> None:
+        for relative in ("installer/install.sh", "installer/install.ps1", "installer/resolve-python.ps1"):
+            text = (ROOT / relative).read_text(encoding="utf-8")
+            self.assertNotIn("winget", text)
+            self.assertNotIn("pip install", text)
+            self.assertNotIn("npm install", text)
 
 
 if __name__ == "__main__":

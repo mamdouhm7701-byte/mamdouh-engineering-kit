@@ -107,16 +107,16 @@ They do not replace a code review, a test run, or a database backup. They do not
 macOS or Linux:
 
 ```bash
-git clone https://github.com/mohamed-elshaer/plugin-engineering-kit.git
-cd plugin-engineering-kit
+git clone https://github.com/mamdouhm7701-byte/mamdouh-engineering-kit.git
+cd mamdouh-engineering-kit
 ./installer/install.sh
 ```
 
 Windows PowerShell:
 
 ```powershell
-git clone https://github.com/mohamed-elshaer/plugin-engineering-kit.git
-cd plugin-engineering-kit
+git clone https://github.com/mamdouhm7701-byte/mamdouh-engineering-kit.git
+cd mamdouh-engineering-kit
 powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1
 ```
 

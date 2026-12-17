@@ -55,18 +55,7 @@ function Resolve-KitPython {
 }
 
 function Install-KitPython {
-    $winget = Get-Command winget -ErrorAction SilentlyContinue
-    if (-not $winget) {
-        [Console]::Error.WriteLine("Python 3 is missing and winget is not available. Install Python from https://www.python.org/downloads/ and turn on Add python.exe to PATH.")
-        return
-    }
-
-    Write-Host "Python 3 was not found. Installing Python 3.12 for the current user..."
-    & $winget.Source install --id Python.Python.3.12 -e --scope user --accept-package-agreements --accept-source-agreements --disable-interactivity
-    if ($LASTEXITCODE -ne 0) {
-        & $winget.Source install --id Python.Python.3.12 -e --scope user --accept-package-agreements --accept-source-agreements
-    }
-    Resolve-KitPython
+    [Console]::Error.WriteLine("Python 3 was not found. This installer does not install Python or any other dependency.")
 }
 
 $KitPythonPreference = $ErrorActionPreference

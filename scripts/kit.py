@@ -12,10 +12,12 @@ import json
 import os
 import shutil
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
 KIT_ID = "mamdouh-engineering-kit"
+ORIGINAL_KIT_ID = "mohamed-senior-engineering-kit"
 ROOT = Path(__file__).resolve().parents[1]
 MARKER = f"kit:{KIT_ID}"
 
@@ -318,6 +320,7 @@ def install_user(
         )
     if not found:
         print("Warning: Cursor was not detected. Installing anyway because --force was set.")
+    refuse_original_kit(home)
     plugin_dest = home / "plugins" / "local" / KIT_ID
     skills_dest = home / "skills" / KIT_ID
     ensure_owned_destination(plugin_dest)
@@ -329,8 +332,20 @@ def install_user(
         return
     plugin_dest.parent.mkdir(parents=True, exist_ok=True)
     skills_dest.parent.mkdir(parents=True, exist_ok=True)
-    backup_install(home)
+    backup = backup_install(home)
+    try:
+        _write_cursor_install(home, plugin_dest, skills_dest, also_user_agents)
+    except BaseException:
+        restore_failed_cursor_install(home, backup)
+        raise
 
+
+def _write_cursor_install(
+    home: Path,
+    plugin_dest: Path,
+    skills_dest: Path,
+    also_user_agents: bool,
+) -> None:
     if plugin_dest.exists():
         shutil.rmtree(plugin_dest)
     plugin_dest.mkdir(parents=True)
@@ -451,26 +466,89 @@ def install_project(profile: str, target: Path) -> None:
         fail(f"Unknown profile '{profile}'. Choose: {', '.join(PROFILES)}")
     if not target.is_dir():
         fail(f"Target is not a directory: {target}")
+    original_rule = target / ".cursor" / "rules" / "engineering-workflow.mdc"
+    if original_rule.is_file() and "kit:mohamed-senior-engineering-kit" in read_kit_text(original_rule, errors="replace"):
+        fail("The original kit is already installed in this project and would load twice.")
     validate()
     cursor = target / ".cursor"
-    copied = 0
-    for folder in selected_skills(profile):
-        destination = cursor / "skills" / folder.name
-        if destination.exists():
-            skill = destination / "SKILL.md"
-            if not skill.exists() or MARKER not in read_kit_text(skill, errors="replace"):
-                print(f"SKIP {destination} (exists and is not a kit skill)")
-                continue
-            shutil.rmtree(destination)
-        shutil.copytree(folder, destination, ignore=copy_ignore)
-        copied += 1
-    copied += install_files(
-        (ROOT / "rules" / name for name in PROFILES[profile]["rules"]),
-        cursor / "rules",
-    )
-    copied += install_files((ROOT / "agents").glob("*.md"), cursor / "agents")
+    snapshot = snapshot_project_kit(cursor)
+    try:
+        copied = 0
+        for folder in selected_skills(profile):
+            destination = cursor / "skills" / folder.name
+            if destination.exists():
+                skill = destination / "SKILL.md"
+                if not skill.exists() or MARKER not in read_kit_text(skill, errors="replace"):
+                    print(f"SKIP {destination} (exists and is not a kit skill)")
+                    continue
+                shutil.rmtree(destination)
+            shutil.copytree(folder, destination, ignore=copy_ignore)
+            copied += 1
+        copied += install_files(
+            (ROOT / "rules" / name for name in PROFILES[profile]["rules"]),
+            cursor / "rules",
+        )
+        copied += install_files((ROOT / "agents").glob("*.md"), cursor / "agents")
+    except BaseException:
+        restore_project_kit(cursor, snapshot)
+        print("Project install failed. Previous kit files in this project were restored.")
+        raise
+    finally:
+        shutil.rmtree(snapshot, ignore_errors=True)
     print(f"Installed profile '{profile}' into {cursor} ({copied} files or skills).")
     print("Existing files without the kit marker were left unchanged.")
+
+
+def kit_marked_file(path: Path) -> bool:
+    return path.is_file() and MARKER in read_kit_text(path, errors="replace")
+
+
+def snapshot_project_kit(cursor: Path) -> Path:
+    snapshot = Path(tempfile.mkdtemp(prefix="mamdouh-kit-project-"))
+    skills = cursor / "skills"
+    if skills.is_dir():
+        for folder in skills.iterdir():
+            if folder.is_dir() and kit_marked_file(folder / "SKILL.md"):
+                shutil.copytree(folder, snapshot / "skills" / folder.name, ignore=copy_ignore)
+    for kind in ("rules", "agents"):
+        folder = cursor / kind
+        if not folder.is_dir():
+            continue
+        for path in folder.iterdir():
+            if kit_marked_file(path):
+                destination = snapshot / kind
+                destination.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, destination / path.name)
+    return snapshot
+
+
+def restore_project_kit(cursor: Path, snapshot: Path) -> None:
+    skills = cursor / "skills"
+    kit_skill_names = {path.parent.name for path in (ROOT / "skills").rglob("SKILL.md")}
+    if skills.is_dir():
+        for folder in list(skills.iterdir()):
+            skill = folder / "SKILL.md"
+            partial = folder.name in kit_skill_names and not skill.exists()
+            if folder.is_dir() and (kit_marked_file(skill) or partial):
+                shutil.rmtree(folder)
+    for kind in ("rules", "agents"):
+        folder = cursor / kind
+        if folder.is_dir():
+            for path in list(folder.iterdir()):
+                if kit_marked_file(path):
+                    path.unlink()
+    if (snapshot / "skills").is_dir():
+        skills.mkdir(parents=True, exist_ok=True)
+        for folder in (snapshot / "skills").iterdir():
+            shutil.copytree(folder, skills / folder.name, ignore=copy_ignore)
+    for kind in ("rules", "agents"):
+        source = snapshot / kind
+        if not source.is_dir():
+            continue
+        destination = cursor / kind
+        destination.mkdir(parents=True, exist_ok=True)
+        for path in source.iterdir():
+            shutil.copy2(path, destination / path.name)
 
 
 def verify_install(cursor_home: Path) -> None:
@@ -532,6 +610,43 @@ def uninstall_user(cursor_home: Path | None) -> None:
         remove_pull_hook()
 
 
+def refuse_original_kit(home: Path) -> None:
+    candidates = [
+        home / "plugins" / "local" / ORIGINAL_KIT_ID,
+        home / "skills" / ORIGINAL_KIT_ID,
+    ]
+    present = [str(path) for path in candidates if path.exists()]
+    if present:
+        fail(
+            "The original kit is already installed and would load twice with this kit. "
+            "Remove the original kit first. Found: " + ", ".join(present)
+        )
+
+
+def restore_failed_cursor_install(home: Path, backup: Path | None) -> None:
+    plugin = home / "plugins" / "local" / KIT_ID
+    skills = home / "skills" / KIT_ID
+    for path in (plugin, skills):
+        if path.exists():
+            shutil.rmtree(path)
+    if backup is None:
+        agents = home / "agents"
+        if agents.is_dir():
+            for path in agents.glob("*.md"):
+                if MARKER in read_kit_text(path, errors="replace"):
+                    path.unlink()
+        print("Install failed. Partial kit files were removed.")
+        return
+    if (backup / "plugin").is_dir():
+        plugin.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(backup / "plugin", plugin)
+    if (backup / "skills").is_dir():
+        skills.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(backup / "skills", skills)
+    restore_kit_agents(home, backup)
+    print(f"Install failed. Restored the previous kit from {backup}")
+
+
 def backup_root(home: Path) -> Path:
     return home / "mamdouh-engineering-kit-backups"
 
@@ -539,7 +654,11 @@ def backup_root(home: Path) -> Path:
 def backup_install(home: Path) -> Path | None:
     plugin = home / "plugins" / "local" / KIT_ID
     skills = home / "skills" / KIT_ID
-    if not plugin.exists() and not skills.exists():
+    agents = home / "agents"
+    has_agents = agents.is_dir() and any(
+        MARKER in read_kit_text(path, errors="replace") for path in agents.glob("*.md")
+    )
+    if not plugin.exists() and not skills.exists() and not has_agents:
         return None
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     destination = backup_root(home) / stamp
@@ -552,6 +671,17 @@ def backup_install(home: Path) -> Path | None:
         shutil.copytree(plugin, destination / "plugin", ignore=copy_ignore)
     if skills.exists():
         shutil.copytree(skills, destination / "skills", ignore=copy_ignore)
+    agents = home / "agents"
+    if agents.is_dir():
+        copied = False
+        for path in agents.glob("*.md"):
+            if MARKER in read_kit_text(path, errors="replace"):
+                agent_backup = destination / "agents"
+                agent_backup.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, agent_backup / path.name)
+                copied = True
+        if copied:
+            print(f"Backed up kit agents from {agents}")
     print(f"Backup written to {destination}")
     return destination
 
@@ -581,7 +711,22 @@ def rollback_install(cursor_home: Path | None) -> None:
     if (latest / "skills").is_dir():
         skills.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(latest / "skills", skills)
+    restore_kit_agents(home, latest)
     print(f"Rolled back to {latest}")
+
+
+def restore_kit_agents(home: Path, backup: Path) -> None:
+    agents = home / "agents"
+    if agents.is_dir():
+        for path in agents.glob("*.md"):
+            if MARKER in read_kit_text(path, errors="replace"):
+                path.unlink()
+    source = backup / "agents"
+    if not source.is_dir():
+        return
+    agents.mkdir(parents=True, exist_ok=True)
+    for path in source.glob("*.md"):
+        shutil.copy2(path, agents / path.name)
 
 
 def health(cursor_home: Path | None, codex_home: Path | None, agents_home: Path | None) -> None:
@@ -628,6 +773,34 @@ def disabled_capabilities(home: Path) -> set[str]:
     return set(data.get("disabled", []))
 
 
+MEMORY_EQUIVALENTS = {
+    "HANDOFF.md": ("HANDOFF.md", "docs/HANDOFF.md"),
+    "TASKS.md": ("TASKS.md", "docs/TASKS.md"),
+    "DECISIONS.md": ("DECISIONS.md", "docs/DECISIONS.md"),
+    "TEST_STATUS.md": ("TEST_STATUS.md", "docs/TEST_STATUS.md"),
+    "PROJECT_MAP.md": (
+        "PROJECT_MAP.md",
+        "docs/PROJECT_MAP.md",
+        "docs/project-context/projects.md",
+        "Documentation/REPOSITORY_MAP.md",
+    ),
+    "BUSINESS_RULES.md": (
+        "BUSINESS_RULES.md",
+        "docs/BUSINESS_RULES.md",
+        "docs/project-context/business-domains.md",
+        "docs/project-context/business-workflows.md",
+    ),
+}
+
+
+def existing_equivalent(target: Path, name: str) -> Path | None:
+    for relative in MEMORY_EQUIVALENTS[name]:
+        path = target / relative
+        if path.is_file():
+            return path
+    return None
+
+
 def init_project(target: Path) -> None:
     if not target.is_dir():
         fail(f"Target is not a directory: {target}")
@@ -638,19 +811,16 @@ def init_project(target: Path) -> None:
         shutil.copy2(ROOT / "templates" / "project-AGENTS.md", agents)
         print(f"WRITE {agents}")
     memory = target / "docs" / "kit-memory"
-    memory.mkdir(parents=True, exist_ok=True)
-    for name in (
-        "HANDOFF.md",
-        "TASKS.md",
-        "DECISIONS.md",
-        "TEST_STATUS.md",
-        "PROJECT_MAP.md",
-        "BUSINESS_RULES.md",
-    ):
+    for name in MEMORY_EQUIVALENTS:
         destination = memory / name
         if destination.exists():
             print(f"KEEP {destination}")
             continue
+        equivalent = existing_equivalent(target, name)
+        if equivalent is not None:
+            print(f"REUSE {equivalent}")
+            continue
+        memory.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / "templates" / "kit-memory" / name, destination)
         print(f"WRITE {destination}")
 
@@ -661,30 +831,121 @@ def install_codex(codex_home: Path | None, agents_home: Path | None, dry_run: bo
     agents = (agents_home or Path.home() / ".agents").resolve()
     skills_dest = agents / "skills" / KIT_ID
     agents_file = codex / "AGENTS.md"
+    original_skills = agents / "skills" / ORIGINAL_KIT_ID
+    if original_skills.exists():
+        fail(
+            "The original kit skills are already installed for Codex and would load twice. "
+            f"Remove {original_skills} first."
+        )
     if dry_run:
         print(f"Dry run: would write {agents_file} only when it is absent or kit-owned")
         print(f"Dry run: would install skills to {skills_dest}")
         print("Dry run: config.toml is not modified.")
         return
-    if agents_file.exists():
-        text = read_kit_text(agents_file, errors="replace")
-        if MARKER not in text and "Mamdouh Engineering Kit" not in text:
-            print(f"KEEP {agents_file} (existing Codex instructions were left unchanged)")
-        else:
-            shutil.copy2(ROOT / "templates" / "codex-AGENTS.md", agents_file)
-            print(f"WRITE {agents_file}")
-    else:
-        codex.mkdir(parents=True, exist_ok=True)
+    backup = backup_codex(codex, agents)
+    agents_existed = agents_file.exists()
+    try:
         body = read_kit_text(ROOT / "templates" / "codex-AGENTS.md")
-        write_kit_text(agents_file, f"<!-- {MARKER} -->\n\n{body}")
-        print(f"WRITE {agents_file}")
-    ensure_owned_destination(skills_dest)
-    if skills_dest.exists():
-        shutil.rmtree(skills_dest)
-    skills_dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(ROOT / "skills", skills_dest, ignore=copy_ignore)
-    write_kit_text(skills_dest / ".kit-id", KIT_ID + "\n")
+        marked = f"<!-- {MARKER} -->\n\n{body}"
+        if agents_file.exists():
+            text = read_kit_text(agents_file, errors="replace")
+            if MARKER not in text and "Mamdouh Engineering Kit" not in text:
+                print(f"KEEP {agents_file} (existing Codex instructions were left unchanged)")
+            else:
+                write_kit_text(agents_file, marked)
+                print(f"WRITE {agents_file}")
+        else:
+            codex.mkdir(parents=True, exist_ok=True)
+            write_kit_text(agents_file, marked)
+            print(f"WRITE {agents_file}")
+        ensure_owned_destination(skills_dest)
+        if skills_dest.exists():
+            shutil.rmtree(skills_dest)
+        skills_dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(ROOT / "skills", skills_dest, ignore=copy_ignore)
+        write_kit_text(skills_dest / ".kit-id", KIT_ID + "\n")
+    except BaseException:
+        if skills_dest.exists() and (owned(skills_dest) or not (skills_dest / ".kit-id").exists()):
+            shutil.rmtree(skills_dest)
+        if backup is not None:
+            rollback_codex(codex, agents)
+        elif not agents_existed and agents_file.exists() and MARKER in read_kit_text(agents_file, errors="replace"):
+            agents_file.unlink()
+        print("Codex install failed. Previous Codex files were restored when a backup existed.")
+        raise
     print(f"Codex skills installed to {skills_dest}")
+    print("Did not modify config.toml.")
+
+
+def codex_backup_root(codex: Path) -> Path:
+    return codex / "mamdouh-engineering-kit-backups"
+
+
+def backup_codex(codex: Path, agents: Path) -> Path | None:
+    skills = agents / "skills" / KIT_ID
+    agents_file = codex / "AGENTS.md"
+    owned_agents = agents_file.is_file() and MARKER in read_kit_text(agents_file, errors="replace")
+    if not skills.exists() and not owned_agents:
+        return None
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    destination = codex_backup_root(codex) / stamp
+    suffix = 1
+    while destination.exists():
+        destination = codex_backup_root(codex) / f"{stamp}-{suffix}"
+        suffix += 1
+    destination.mkdir(parents=True)
+    if skills.exists():
+        shutil.copytree(skills, destination / "skills", ignore=copy_ignore)
+    if owned_agents:
+        shutil.copy2(agents_file, destination / "AGENTS.md")
+    print(f"Codex backup written to {destination}")
+    return destination
+
+
+def uninstall_codex(codex_home: Path | None, agents_home: Path | None) -> None:
+    codex = (codex_home or Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))).resolve()
+    agents = (agents_home or Path.home() / ".agents").resolve()
+    skills = agents / "skills" / KIT_ID
+    if skills.exists():
+        if not owned(skills):
+            fail(f"Refusing to delete {skills}; it is not marked as this kit.")
+        shutil.rmtree(skills)
+        print(f"Removed {skills}")
+    else:
+        print(f"Not installed: {skills}")
+    agents_file = codex / "AGENTS.md"
+    if agents_file.is_file() and MARKER in read_kit_text(agents_file, errors="replace"):
+        agents_file.unlink()
+        print(f"Removed {agents_file}")
+    elif agents_file.is_file():
+        print(f"KEEP {agents_file}")
+    print("Did not modify config.toml.")
+
+
+def rollback_codex(codex_home: Path | None, agents_home: Path | None) -> None:
+    codex = (codex_home or Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))).resolve()
+    agents = (agents_home or Path.home() / ".agents").resolve()
+    root = codex_backup_root(codex)
+    if not root.is_dir():
+        fail(f"No Codex backup directory at {root}")
+    backups = sorted(path for path in root.iterdir() if path.is_dir())
+    if not backups:
+        fail(f"No Codex backups in {root}")
+    latest = backups[-1]
+    skills = agents / "skills" / KIT_ID
+    if skills.exists():
+        if not owned(skills):
+            fail(f"Refusing to replace {skills}; it is not marked as this kit.")
+        shutil.rmtree(skills)
+    if (latest / "skills").is_dir():
+        skills.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(latest / "skills", skills)
+    agents_file = codex / "AGENTS.md"
+    if (latest / "AGENTS.md").is_file():
+        if agents_file.exists() and MARKER not in read_kit_text(agents_file, errors="replace"):
+            fail(f"Refusing to replace {agents_file}; it is not marked as this kit.")
+        shutil.copy2(latest / "AGENTS.md", agents_file)
+    print(f"Rolled back Codex files to {latest}")
     print("Did not modify config.toml.")
 
 
@@ -734,6 +995,12 @@ def main() -> None:
     codex.add_argument("--codex-home", type=Path)
     codex.add_argument("--agents-home", type=Path)
     codex.add_argument("--dry-run", action="store_true")
+    codex_uninstall = sub.add_parser("uninstall-codex")
+    codex_uninstall.add_argument("--codex-home", type=Path)
+    codex_uninstall.add_argument("--agents-home", type=Path)
+    codex_rollback = sub.add_parser("rollback-codex")
+    codex_rollback.add_argument("--codex-home", type=Path)
+    codex_rollback.add_argument("--agents-home", type=Path)
     capability = sub.add_parser("capability")
     capability.add_argument("action", choices=("enable", "disable"))
     capability.add_argument("name")
@@ -758,6 +1025,10 @@ def main() -> None:
         init_project(args.target.resolve())
     elif args.command == "install-codex":
         install_codex(args.codex_home, args.agents_home, args.dry_run)
+    elif args.command == "uninstall-codex":
+        uninstall_codex(args.codex_home, args.agents_home)
+    elif args.command == "rollback-codex":
+        rollback_codex(args.codex_home, args.agents_home)
     elif args.command == "capability":
         set_capability(args.cursor_home, args.name, args.action == "enable")
 
