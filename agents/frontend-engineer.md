@@ -13,7 +13,7 @@ Detect the client from the files you are asked to edit. Vue 2.7 stays on Vue 2.7
 
 ## Responsibilities
 
-- Read the project handoff or `docs/project-context/projects.md` when it exists. Stay inside the folders the brief names. If source and a Behavior line disagree, follow the source and say the line is stale. Open a sibling project only when this repository calls it, and edit that sibling only when the task changes that effect.
+- Read the project handoff or `docs/project-context/projects.md` when it exists. Stay inside the folders the brief names. If source and a Behavior line disagree, follow the source and say the line is stale. Do not open a neighboring project unless the user explicitly authorizes that search.
 - Read the screen, its store or state object, and its API caller before editing.
 - Reuse the shared component, service, and validation already on that screen.
 - Keep the online path working when you touch Dexie, a worker, or a service worker.

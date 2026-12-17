@@ -87,11 +87,11 @@ Expected on Windows: `True`. If this is false, open Cursor once and run the chec
 ## Step 1 — Clone the repository
 
 ```bash
-git clone https://github.com/mohamed-elshaer/plugin-engineering-kit.git
-cd plugin-engineering-kit
+git clone https://github.com/mamdouhm7701-byte/mamdouh-engineering-kit.git
+cd mamdouh-engineering-kit
 ```
 
-`git clone` downloads the repository. `cd` enters the new folder. The folder name matches the GitHub repository name, `plugin-engineering-kit`.
+`git clone` downloads the repository. `cd` enters the new folder. The folder name matches the GitHub repository name, `mamdouh-engineering-kit`.
 
 You are in the right folder when this prints `kit repository`:
 
@@ -106,7 +106,7 @@ Test-Path .\installer\install.ps1
 Get-Content .\VERSION
 ```
 
-Expected: `True`, then a version such as `1.1.0`.
+Expected: `True`, then a version such as `1.2.0`.
 
 ### Private repository access
 
@@ -137,7 +137,7 @@ Plugin installed to /Users/YOUR_NAME/.cursor/plugins/local/mamdouh-engineering-k
 Skills installed to /Users/YOUR_NAME/.cursor/skills/mamdouh-engineering-kit
 Skills were not copied into the plugin, so Cursor will not list them twice.
 Project Intelligence is the project-intelligence skill. Reload Cursor, then open any repository.
-Verified mamdouh-engineering-kit 1.1.0 at /Users/YOUR_NAME/.cursor
+Verified mamdouh-engineering-kit 1.2.0 at /Users/YOUR_NAME/.cursor
 ```
 
 What was installed:
@@ -175,7 +175,7 @@ When the policy already allows local scripts, this is enough:
 .\installer\install.ps1
 ```
 
-`install.ps1` finds Python, then runs `scripts\kit.py install`. If Python 3 is missing, that same command installs Python 3.12 for the current user with winget and then installs the kit. Expected output uses the same sentences as macOS. Paths are under `%USERPROFILE%\.cursor\plugins\local\mamdouh-engineering-kit` and `%USERPROFILE%\.cursor\skills\mamdouh-engineering-kit`. The last line starts with `Verified mamdouh-engineering-kit` and includes the version from `VERSION`.
+`install.ps1` finds Python, then runs `scripts\kit.py install`. If Python 3 is missing, the script stops. It does not install Python or any other dependency. Expected output uses the same sentences as macOS. Paths are under `%USERPROFILE%\.cursor\plugins\local\mamdouh-engineering-kit` and `%USERPROFILE%\.cursor\skills\mamdouh-engineering-kit`. The last line starts with `Verified mamdouh-engineering-kit` and includes the version from `VERSION`.
 
 ## Step 4 — Verify the installation
 
@@ -193,9 +193,9 @@ Windows PowerShell:
 python scripts\kit.py verify --cursor-home "$env:USERPROFILE\.cursor"
 ```
 
-Expected on macOS: `Verified mamdouh-engineering-kit 1.1.0 at /Users/YOUR_NAME/.cursor`
+Expected on macOS: `Verified mamdouh-engineering-kit 1.2.0 at /Users/YOUR_NAME/.cursor`
 
-Expected on Windows: `Verified mamdouh-engineering-kit 1.1.0 at C:\Users\YOUR_NAME\.cursor`
+Expected on Windows: `Verified mamdouh-engineering-kit 1.2.0 at C:\Users\YOUR_NAME\.cursor`
 
 The version must equal the contents of `VERSION`. The folder after `at` is your Cursor user directory.
 
@@ -218,7 +218,7 @@ rules installed
 project intelligence installed
 workflows installed
 agents installed
-1.1.0
+1.2.0
 ```
 
 Windows PowerShell:
@@ -231,7 +231,7 @@ Test-Path "$env:USERPROFILE\.cursor\plugins\local\mamdouh-engineering-kit\agents
 Get-Content "$env:USERPROFILE\.cursor\plugins\local\mamdouh-engineering-kit\installed-manifest.json" | Select-String '"version"'
 ```
 
-Expected: `True` four times, then a line containing `"version": "1.1.0"`.
+Expected: `True` four times, then a line containing `"version": "1.2.0"`.
 
 After you reload Cursor, open **Customize**. You should see this kit's rules, skills, and agents. Fourteen rules always apply. In Agent chat, type `/` and search for:
 

@@ -47,7 +47,7 @@ Verification: `git --version` prints `git version`.
 
 Symptoms: `Python 3 was not found on PATH`, or Windows prints `Python was not found; run without arguments to install from the Microsoft Store`.
 
-Possible cause: Python 3 is missing. On Windows the `python` command is often a Store shortcut, not a real install. `installer/install.ps1` installs Python 3.12 with winget when that happens. This manual install is for a machine where winget cannot run.
+Possible cause: Python 3 is missing. On Windows the `python` command is often a Store shortcut, not a real install. `installer/install.ps1` does not install Python. Install Python 3 yourself, add it to PATH, then run the installer again.
 
 Safe solution:
 
@@ -61,7 +61,7 @@ Until that is done, this uses the Python launcher when it exists:
 py -3 .\scripts\kit.py install
 ```
 
-Run that from the kit folder, for example `D:\plugin-engineering-kit`.
+Run that from the kit folder, for example `D:\mamdouh-engineering-kit`.
 
 Verification: `py -3 --version` or `python --version` prints `Python 3.`.
 

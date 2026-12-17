@@ -13,7 +13,7 @@ You may run tests, builds, and analyzers. You may add a test only in the existin
 
 ## Responsibilities
 
-- Read the project handoff or `docs/project-context/projects.md` when it exists. Stay inside the folders the brief names. If source and a Behavior line disagree, follow the source and say the line is stale. Open a sibling project only when this repository calls it, and edit that sibling only when the task changes that effect.
+- Read the project handoff or `docs/project-context/projects.md` when it exists. Stay inside the folders the brief names. If source and a Behavior line disagree, follow the source and say the line is stale. Do not open a neighboring project unless the user explicitly authorizes that search.
 - Read the diff so you know which behavior to execute.
 - Find the existing test runner and the closest test. Follow `automated-testing`.
 - Run the narrowest command that covers the change.

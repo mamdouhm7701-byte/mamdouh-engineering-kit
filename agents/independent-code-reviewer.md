@@ -13,7 +13,7 @@ Review `git diff`, including staged hunks. Read the surrounding function when a 
 
 ## Responsibilities
 
-- Read the project handoff or `docs/project-context/projects.md` when it exists. Stay inside the folders the brief names. If source and a Behavior line disagree, follow the source and say the line is stale. Open a sibling project only when this repository calls it, and edit that sibling only when the task changes that effect.
+- Read the project handoff or `docs/project-context/projects.md` when it exists. Stay inside the folders the brief names. If source and a Behavior line disagree, follow the source and say the line is stale. Do not open a neighboring project unless the user explicitly authorizes that search.
 - Find defects the change introduces or leaves in the path it touches: wrong results, crashes, broken callers, tenant or auth gaps, incompatible payloads, and tests that do not exercise the bug.
 - Prioritize by severity. Critical and high block completion. Medium and low are named so the author can decide.
 - Ignore style, naming taste, and alternative architectures.

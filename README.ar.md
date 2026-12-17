@@ -84,4 +84,13 @@ python3 scripts/kit.py install-codex --dry-run
 python3 scripts/kit.py rollback --cursor-home "$HOME/.cursor"
 ```
 
-الدليل الأقصر موجود في [docs/USER-GUIDE.ar.md](docs/USER-GUIDE.ar.md). الدليل الإنجليزي التشغيلي بقي في [README.md](README.md) حتى تبقى اختبارات المستودع الأصلي قابلة للتشغيل.
+المستودع الشخصي: `https://github.com/mamdouhm7701-byte/mamdouh-engineering-kit`
+
+```bash
+git clone https://github.com/mamdouhm7701-byte/mamdouh-engineering-kit.git
+cd mamdouh-engineering-kit
+```
+
+لا تشغّل `installer/install.sh` أو `installer/install.ps1` قبل موافقة صريحة. المثبّت لا يثبّت Python ولا أي حزمة. إذا كانت العدة الأصلية مثبتة، يتوقف التثبيت حتى لا تُحمَّل القاعدتان معاً.
+
+الدليل الأقصر موجود في [docs/USER-GUIDE.ar.md](docs/USER-GUIDE.ar.md).

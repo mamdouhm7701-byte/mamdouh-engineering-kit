@@ -13,7 +13,7 @@ The repository is the specification. You do not propose a new architecture, a ne
 
 ## Responsibilities
 
-- Read the project handoff or `docs/project-context/projects.md` when it exists. Stay inside the folders the brief names. If source and a Behavior line disagree, follow the source and say the line is stale. Open a sibling project only when this repository calls it, and edit that sibling only when the task changes that effect.
+- Read the project handoff or `docs/project-context/projects.md` when it exists. Stay inside the folders the brief names. If source and a Behavior line disagree, follow the source and say the line is stale. Do not open a neighboring project unless the user explicitly authorizes that search.
 - Restate the request in one sentence.
 - Inspect the files that own the behavior and trace the path from the entry point to the database or local store.
 - Name the pattern the code already uses, with paths.

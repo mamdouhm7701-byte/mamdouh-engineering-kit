@@ -13,7 +13,7 @@ Detect the engine from the files. SQL Server procedures and Dapper callers mean 
 
 ## Responsibilities
 
-- Read the project handoff or `docs/project-context/projects.md` when it exists. Stay inside the folders the brief names. If source and a Behavior line disagree, follow the source and say the line is stale. Open a sibling project only when this repository calls it, and edit that sibling only when the task changes that effect.
+- Read the project handoff or `docs/project-context/projects.md` when it exists. Stay inside the folders the brief names. If source and a Behavior line disagree, follow the source and say the line is stale. Do not open a neighboring project unless the user explicitly authorizes that search.
 - Read the procedure or migration and every caller before editing.
 - Keep parameter names, types, precision, and result-set order compatible.
 - Include the tenant predicate in SQL that the neighboring objects include. EF filters do not cover Dapper.

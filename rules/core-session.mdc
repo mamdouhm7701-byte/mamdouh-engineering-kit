@@ -10,7 +10,7 @@ alwaysApply: true
 Use the lightest sufficient mode. A manual `Mode: lite`, `Mode: standard`, or `Mode: deep` overrides the choice. Escalate when risk appears. This kit does not switch models.
 
 - **Lite:** a question, a known bug, or a one-line fix. Read the named files and the current handoff only. Do not scan the repository, start deep discovery, or launch subagents.
-- **Standard:** a feature, a bug fix, a targeted test, or a review. Read the project index, the handoff, and only the folders the task touches. Load a stack skill only when that stack's files are in the change.
+- **Standard:** a feature, a bug fix, a targeted test, or a review. Read the project index, the handoff, and only the folders the task touches. Load a stack skill only when that stack's files are in the change. Load `security-baseline` when the change touches auth, queries, files, logs, or configuration. Load `qa-intelligence` when the user asks to test, classify a failure, or prepare a bug report.
 - **Deep:** first discovery, conflicting business rules, architecture, a critical bug, or a high-risk change. Use `project-intelligence` for a map. Use `deep-project-intelligence` only when the user asks to understand the project or the evidence conflicts.
 
 ## Always
@@ -25,9 +25,11 @@ Use the lightest sufficient mode. A manual `Mode: lite`, `Mode: standard`, or `M
 
 ## Session
 
-At the start, read only the memory files that exist and match the task: `docs/kit-memory/HANDOFF.md`, `docs/project-context/projects.md`, or the repository's equivalent index. Do not reanalyze the whole project when those files answer the request.
+At the start, reuse memory that already exists: a handoff, `docs/project-context/`, `Documentation/`, `HANDOFF.md`, `BUSINESS_RULES.md`, or `docs/kit-memory/` only when that folder is already the project's memory. Do not create a second copy of the same facts. Do not reanalyze the whole project when those files answer the request.
 
-At the end of meaningful work, update only the affected memory files. Prefer existing `docs/project-context/`, `Documentation/`, or `docs/deep-analysis/` over creating a parallel tree.
+Do not scan a neighboring project unless the user explicitly authorizes that search.
+
+At the end of meaningful work, update only the affected existing memory files. Create `docs/kit-memory/` only when no equivalent handoff or business file exists.
 
 Short requests use the documented context. "Continue the last task" reads the handoff. "Show project progress" reads tasks and test status. "Test this module" loads `qa-intelligence`. "Fix confirmed application bugs only" and "Fix automation issues only" do not mix those defect classes. "Review the latest PR" reviews that diff. "Update business knowledge" updates business memory from newly read evidence.
 
