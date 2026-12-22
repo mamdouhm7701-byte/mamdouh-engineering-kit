@@ -4,7 +4,7 @@ A Cursor toolkit for changing an existing system without inventing a new archite
 
 The engineering rules follow the code that is open. Stack skills for ASP.NET Core, Vue 2.7, SQL Server, Flutter, NestJS, and Next.js are used only when those files are present. Any other language stays on the libraries already in the repository.
 
-Current version: `1.2.0`, recorded in [VERSION](VERSION).
+Current version: `1.2.1`, recorded in [VERSION](VERSION).
 
 ## Start here
 

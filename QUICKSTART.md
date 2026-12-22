@@ -26,7 +26,7 @@ Windows PowerShell, from the same folder:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\installer\install.ps1
 ```
 
-The last line must start with `Verified mamdouh-engineering-kit` and include the version from the `VERSION` file. Current source version: `1.2.0`.
+The last line must start with `Verified mamdouh-engineering-kit` and include the version from the `VERSION` file. Current source version: `1.2.1`.
 
 ## 3. Reload Cursor
 

@@ -1,6 +1,6 @@
 ---
 name: automated-testing
-description: Finds and runs the repository's existing tests for a change, and reports the real command output. Use when verifying a change, adding coverage, or before claiming work is complete. Does not add a new test framework or invent results.
+description: Use for test selection, coverage, failure diagnosis or release verification. Reuse a known runner for routine checks.
 icon: beaker
 color: green
 ---
@@ -59,3 +59,11 @@ Add a test only when the user asked for coverage or the change is a bug that the
 If the command fails to start, the result is `NOT RUN` plus the error text. Do not write that the code "should pass."
 
 A build (`dotnet build`, `npm run build`, `flutter analyze`) is reported as a build, not as a test.
+
+## Failure diagnosis
+Report command status separately from test status. A failed build, failed discovery, empty selection or skipped test leaves affected tests NOT RUN. Preserve partial results. PASS requires the intended tests to run and pass.
+Classify from the first relevant sanitized error and supporting evidence:
+- Regression requires a causal link to the change. Pre-existing requires a matching baseline failure under equivalent conditions.
+- Test or fixture requires evidence against the intended contract. Environment requires a specific configuration, permission, service or tool failure.
+- Intermittent requires divergent equivalent runs. Otherwise use unknown. A later pass does not erase a failure.
+Before retrying, identify a changed condition or a diagnostic hypothesis. If the same failure repeats, isolate it or change approach. Never weaken assertions, hide failures, reset user work or install dependencies without permission. Recheck fixes and finish unaffected checks.

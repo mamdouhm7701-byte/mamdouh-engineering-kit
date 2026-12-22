@@ -91,7 +91,7 @@ class DiscoverTests(unittest.TestCase):
         self.assertIn("API_URL", text)
         self.assertIn(".env", text)
         report = (repo / "docs" / "project-context" / "discovery-report.md").read_text()
-        self.assertIn("1.2.0", report)
+        self.assertIn("1.2.1", report)
         state = (repo / "docs" / "project-context" / ".discovery.json").read_text()
         self.assertIn("toolkitVersion", state)
         self.assertIn("discoveredAt", state)

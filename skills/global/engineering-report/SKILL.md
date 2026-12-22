@@ -1,7 +1,6 @@
 ---
 name: engineering-report
-description: Writes the completion report for the current change, including files modified, commands actually run, and remaining risks. Use when the user asks for a completion report, a handoff, or /engineering-report.
-disable-model-invocation: true
+description: Use only when the user requests a formal completion report or delivery handoff. Skip ordinary task summaries.
 ---
 
 <!-- kit:mamdouh-engineering-kit -->

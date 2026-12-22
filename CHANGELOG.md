@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+- Shorten the Codex instructions and route routine tasks to the closest engineering skill.
+- Limit project discovery and memory updates to relevant evidence and changed facts.
+- Clarify when to retry failed checks, how to classify failures, and how to report skipped or empty test runs.
+
 ## 1.2.0
 
 - Personal kit id `mamdouh-engineering-kit`, adapted from the MIT-licensed original.

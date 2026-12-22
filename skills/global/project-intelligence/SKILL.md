@@ -5,6 +5,8 @@ description: Analyzes the open repository and writes docs/project-context withou
 
 <!-- kit:mamdouh-engineering-kit -->
 
+Resolve bundled scripts relative to this loaded SKILL.md. Substitute its actual directory for Cursor example paths on other hosts. Keep the repository as working directory.
+
 # Project Intelligence
 
 Discover the repository that is open. Write documentation only. The application source stays untouched. For exhaustive architecture, middleware, runtime, business-to-code, and independent audit depth, run `deep-project-intelligence` (Phases 0–11); this skill stays the fast `docs/project-context/` index.

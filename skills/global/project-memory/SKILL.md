@@ -1,6 +1,6 @@
 ---
 name: project-memory
-description: Recovers and updates lightweight per-project memory for session continuity. Use when a session starts, the user says continue the last task or show project progress, or meaningful work just finished. Reads only the files the task needs and never stores secrets.
+description: Use for explicit handoff, progress, resume or memory maintenance tasks. Reuse available context for routine work.
 ---
 
 <!-- kit:mamdouh-engineering-kit -->
@@ -22,9 +22,9 @@ Do not open `docs/deep-analysis/` or scan the repository unless those files are 
 
 ## Record
 
-Create `docs/kit-memory/` only when the project has no equivalent handoff, task list, decision log, test status, project map, or business-rules file. If an equivalent file already exists, update that file and do not create a duplicate.
+Create `docs/kit-memory/` only when requested or required by project rules and the project has no equivalent handoff, task list, decision log, test status, project map, or business-rules file. If an equivalent file already exists, update that file and do not create a duplicate.
 
-After meaningful work, update only what changed:
+After meaningful authorized edits, update only changed facts in the relevant existing file. Skip unchanged entries and read-only tasks.
 
 - `HANDOFF.md`: last completed task, current state, recommended next step, and files touched.
 - `TASKS.md`: open and completed items.

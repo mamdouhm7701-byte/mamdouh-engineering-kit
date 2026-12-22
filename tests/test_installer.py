@@ -82,7 +82,7 @@ class InstallerTests(unittest.TestCase):
             skills = home / "skills" / KIT_ID
             self.assertEqual((plugin / ".kit-id").read_text().strip(), KIT_ID)
             manifest = json.loads((plugin / "installed-manifest.json").read_text())
-            self.assertEqual(manifest["version"], "1.2.0")
+            self.assertEqual(manifest["version"], "1.2.1")
             self.assertTrue((skills / "global" / "project-intelligence" / "discover.py").is_file())
             self.assertEqual((other / "keep.txt").read_text(), "keep")
             self.assertTrue((user_skill / "SKILL.md").is_file())
@@ -96,7 +96,7 @@ class InstallerTests(unittest.TestCase):
             self.assertFalse((plugin / "stale.txt").exists())
             self.assertEqual(
                 json.loads((plugin / "installed-manifest.json").read_text())["version"],
-                "1.2.0",
+                "1.2.1",
             )
 
             agents = home / "agents"

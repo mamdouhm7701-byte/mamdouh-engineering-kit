@@ -1,7 +1,7 @@
 {
   "name": "mamdouh-engineering-kit",
   "description": "Senior engineering rules, review agents, and project learning for any existing codebase. Stack skills apply only when that repository already has those files. Skills install beside this plugin so Cloud Agent skill sync can see them.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": {
     "name": "Mohamed"
   },
