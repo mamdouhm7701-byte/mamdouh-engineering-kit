@@ -103,7 +103,8 @@ def read_kit_text(path: Path, *, errors: str | None = None) -> str:
 
 
 def write_kit_text(path: Path, text: str) -> None:
-    path.write_text(text, encoding=TEXT_ENCODING)
+    with path.open("w", encoding=TEXT_ENCODING, newline="\n") as stream:
+        stream.write(text)
 
 
 def split_frontmatter(text: str, path: Path) -> tuple[dict[str, str], str]:

@@ -183,18 +183,21 @@ class InstallerTests(unittest.TestCase):
 
     def test_windows_scripts_parse_when_powershell_exists(self) -> None:
         pwsh = shutil.which("pwsh")
-        if not pwsh:
-            self.skipTest("pwsh is not installed; Windows installer was not executed")
+        if not pwsh and sys.platform == "linux" and shutil.which("wslpath"):
+            pwsh = shutil.which("pwsh.exe")
+        self.assertTrue(pwsh, "PowerShell 7 is required to validate the installer scripts")
         for name in ("install.ps1", "uninstall.ps1"):
-            path = ROOT / "installer" / name
+            path = str(ROOT / "installer" / name)
+            if sys.platform == "linux" and pwsh.endswith(".exe"):
+                path = subprocess.check_output(["wslpath", "-w", path], text=True).strip()
             result = subprocess.run(
                 [
                     pwsh,
                     "-NoProfile",
                     "-Command",
-                    "$errors = $null; [void][System.Management.Automation.Language.Parser]::ParseFile($args[0], [ref]$null, [ref]$errors); if ($errors) { $errors | Out-String; exit 1 }",
-                    str(path),
+                    "[Console]::InputEncoding = [Text.Encoding]::UTF8; $errors = $null; [void][System.Management.Automation.Language.Parser]::ParseFile([Console]::ReadLine(), [ref]$null, [ref]$errors); if ($errors) { $errors | Out-String; exit 1 }",
                 ],
+                input=path + "\n", encoding="utf-8", timeout=30,
                 text=True,
                 capture_output=True,
                 check=False,

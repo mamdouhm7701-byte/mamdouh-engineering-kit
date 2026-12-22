@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import os
@@ -63,6 +64,30 @@ def update_registry_rows(reg_path: Path, updates: dict[str, tuple[str, str, str,
     reg_path.write_text("\n".join(lines) + "\n")
 
 
+def real_symlinks(test):
+    """Use the same test on a Linux filesystem only if Windows denies link creation."""
+    @functools.wraps(test)
+    def run(self):
+        if os.name == "nt":
+            with tempfile.TemporaryDirectory() as tmp:
+                try:
+                    os.symlink("missing", Path(tmp) / "probe")
+                except OSError as exc:
+                    if exc.winerror != 1314:
+                        raise
+                    if not shutil.which("wsl.exe"):
+                        self.fail("Real symlinks require Windows link privileges or WSL with Python 3")
+                    case = f"{type(self).__name__}.{test.__name__}"
+                    print(f"Windows denied symlink creation. Running {case} in WSL", file=sys.stderr)
+                    subprocess.run(
+                        ["wsl.exe", "--exec", "python3", "-B", "tests/test_deep_inventory.py", "-v", case],
+                        cwd=ROOT, check=True,
+                    )
+                    return
+        return test(self)
+    return run
+
+
 class DeepInventoryTests(unittest.TestCase):
     def copy_fixture(self, name: str) -> Path:
         directory = tempfile.TemporaryDirectory()
@@ -71,6 +96,7 @@ class DeepInventoryTests(unittest.TestCase):
         shutil.copytree(FIXTURES / name, repo)
         return repo
 
+    @real_symlinks
     def test_ac3_read_only_exclusions_secrets_large_sql_and_symlinks(self) -> None:
         repo = self.copy_fixture("vue-aspnet")
         (repo / "logo.png").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")
@@ -138,6 +164,7 @@ class DeepInventoryTests(unittest.TestCase):
         self.assertEqual(sum(by_status.values()), total)
         self.assertEqual(total, len(files))
 
+    @real_symlinks
     def test_ac3_refuses_unsafe_outputs(self) -> None:
         repo = self.copy_fixture("flutter-app")
         (repo / ".git").mkdir()
@@ -413,6 +440,7 @@ class DeepInventoryTests(unittest.TestCase):
             self.assertEqual(after["docSources"], [])
             self.assertNotIn("PRIVATE-NOTES", (repo / "docs" / "deep-analysis" / "source-inventory.md").read_text())
 
+    @real_symlinks
     def test_ac3_symlink_into_git_and_secret_named_root_file(self) -> None:
         repo = self.copy_fixture("react-node")
         (repo / ".git").mkdir()
@@ -576,6 +604,7 @@ class DeepInventoryTests(unittest.TestCase):
             self.assertNotIn("TOKEN-IN-GIT", text)
             self.assertNotIn("SECRET-HISTORY", text)
 
+    @real_symlinks
     def test_ac3_symlink_into_output_folder_is_not_listed(self) -> None:
         repo = self.copy_fixture("react-node")
         self.assertEqual(run_inventory(repo).returncode, 0)
