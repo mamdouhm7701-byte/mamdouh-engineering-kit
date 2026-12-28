@@ -51,9 +51,15 @@ class UnderstandingReportTests(unittest.TestCase):
 
     def test_workflows_require_proof_reports(self) -> None:
         workflows = read(ROOT / "skills" / "global" / "engineering-workflows" / "SKILL.md")
-        self.assertIn("project-intelligence-report.md", workflows)
-        self.assertIn("project-understanding-report.md", workflows)
-        self.assertIn("Cursor chat summary", workflows)
+        self.assertIn("project-intelligence", workflows)
+        self.assertIn("deep-project-intelligence", workflows)
+        for folder, report in (
+            (ROOT / "skills" / "global" / "project-intelligence", "project-intelligence-report.md"),
+            (DEEP, "project-understanding-report.md"),
+        ):
+            skill = read(folder / "SKILL.md")
+            self.assertIn(report, skill)
+            self.assertIn("Cursor chat", skill)
 
 
 if __name__ == "__main__":

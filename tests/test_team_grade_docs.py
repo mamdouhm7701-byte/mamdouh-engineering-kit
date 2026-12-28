@@ -143,8 +143,12 @@ class TeamGradeDocsTests(unittest.TestCase):
     def test_workflows_and_agent_name_team_grade_deliverables(self) -> None:
         workflows = read(ROOT / "skills" / "global" / "engineering-workflows" / "SKILL.md")
         agent = read(ROOT / "agents" / "documentation-engineer.md")
-        for text in (workflows, agent):
-            self.assertIn("team-grade", text)
+        pi = read(ROOT / "skills" / "global" / "project-intelligence" / "SKILL.md")
+        self.assertIn("project-intelligence", workflows)
+        standard = read(ROOT / "skills" / "global" / "project-intelligence" / "reference.md")
+        for text in (standard, agent):
+            self.assertIn("team-grade", text.lower())
+        for text in (pi, agent):
             self.assertIn("comprehension", text.lower())
 
 
