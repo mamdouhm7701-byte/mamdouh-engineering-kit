@@ -36,6 +36,47 @@ def load_kit_module():
     return module
 
 
+class ClaudeInstallerTests(unittest.TestCase):
+    def test_claude_lifecycle(self):
+        kit = load_kit_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / ".claude"
+            kit.manage_claude(home, False, True)
+            self.assertFalse(home.exists())
+            home.mkdir()
+            user = home / "CLAUDE.md"
+            user.write_text("personal")
+            reviewer = home / "agents/independent-code-reviewer.md"
+            reviewer.parent.mkdir()
+            reviewer.write_text("mine")
+            with self.assertRaises(SystemExit):
+                kit.manage_claude(home, False, False)
+            self.assertFalse((home / "skills").exists())
+            self.assertEqual(reviewer.read_text(), "mine")
+            reviewer.unlink()
+            for _ in range(2):
+                kit.manage_claude(home, False, False)
+            self.assertIn("tools: Read, Grep, Glob, Bash\n", kit.read_kit_text(reviewer))
+            perf = kit.read_kit_text(home / "agents/performance-reviewer.md")
+            self.assertIn("skills: performance-engineer, frontend-performance\n", perf)
+            self.assertNotIn("Bash", perf)
+            for doc in home.glob("skills/**/*.md"):
+                text = kit.read_kit_text(doc)
+                self.assertNotIn(".cursor/skills", text, doc)
+                self.assertNotIn("Cursor", text, doc)
+            self.assertEqual(len(list(home.glob("skills/*/SKILL.md"))), len(kit.skill_dirs()))
+            discovery = home / "skills/project-intelligence"
+            self.assertTrue((discovery / "discover.py").is_file())
+            self.assertNotIn(".cursor/", kit.read_kit_text(discovery / "SKILL.md"))
+            rule = home / "rules" / f"{KIT_ID}.md"
+            self.assertIn("CLAUDE.md", kit.read_kit_text(rule))
+            reviewer.write_text("personal")
+            kit.manage_claude(home, True, False)
+            self.assertFalse(rule.exists())
+            self.assertFalse(discovery.exists())
+            self.assertEqual(reviewer.read_text(), user.read_text())
+
+
 class InstallerTests(unittest.TestCase):
     def test_validate(self) -> None:
         result = run_kit("validate")

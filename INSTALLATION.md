@@ -6,6 +6,20 @@ You need a copy of this repository and permission to write files in your own use
 
 Related guides: [QUICKSTART.md](QUICKSTART.md), [UPDATING.md](UPDATING.md), [UNINSTALL.md](UNINSTALL.md), [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
+## Choose your host
+
+Run the command for each desired host from the repository root. Use `python` on Windows. Append `--dry-run` to preview.
+
+| Host | Install or update |
+| --- | --- |
+| Cursor | `python3 scripts/kit.py install` |
+| Codex | `python3 scripts/kit.py install-codex` |
+| Claude Code | `python3 scripts/kit.py install-claude` |
+
+Claude Code loads personal skills and agents from `~/.claude/skills` and `~/.claude/agents`. Shared instructions go in `~/.claude/rules/mamdouh-engineering-kit.md`. Your `CLAUDE.md` and settings stay intact. Set `CLAUDE_CONFIG_DIR` or pass `--claude-home PATH` for a custom location. Start a new local Code session and check `/senior-engineer-workflow`. Run `python3 scripts/kit.py uninstall-claude` with the same location to remove managed entries.
+
+The remaining steps cover Cursor.
+
 ## Prerequisites
 
 ### Supported operating systems

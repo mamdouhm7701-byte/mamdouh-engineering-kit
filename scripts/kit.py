@@ -985,6 +985,101 @@ def rollback_codex(codex_home: Path | None, agents_home: Path | None) -> None:
     print("Did not modify config.toml.")
 
 
+CLAUDE_DIFF_AGENTS = {"independent-code-reviewer", "security-reviewer"}
+CLAUDE_AGENT_SKILLS = {"performance-reviewer": "performance-engineer, frontend-performance"}
+
+
+def claude_text(text: str) -> str:
+    for old, new in (
+        (f".cursor/skills/{KIT_ID}/global/", ".claude/skills/"),
+        (f".cursor\\skills\\{KIT_ID}\\global\\", ".claude\\skills\\"),
+        (".cursor/skills/", ".claude/skills/"),
+        ("Cursor", "Claude Code"),
+    ):
+        text = text.replace(old, new)
+    return text
+
+
+def stage_claude(stage: Path) -> None:
+    for kind in ("skills", "agents", "rules"):
+        (stage / kind).mkdir()
+    rules = read_kit_text(ROOT / "templates" / "codex-AGENTS.md")
+    write_kit_text(stage / "rules" / f"{KIT_ID}.md",
+                   rules.replace("`AGENTS.md`", "`CLAUDE.md`, `AGENTS.md`"))
+    for source in skill_dirs():
+        dest = stage / "skills" / source.name
+        shutil.copytree(source, dest, ignore=copy_ignore)
+        write_kit_text(dest / ".kit-id", KIT_ID + "\n")
+        for path in dest.rglob("*.md"):
+            write_kit_text(path, claude_text(read_kit_text(path)))
+    for source in (ROOT / "agents").glob("*.md"):
+        meta, body = split_frontmatter(read_kit_text(source), source)
+        body = claude_text(body)
+        name = meta["name"]
+        tools = "tools: Read, Grep, Glob\n" if meta["readonly"] == "true" else ""
+        if name in CLAUDE_DIFF_AGENTS:
+            tools = "tools: Read, Grep, Glob, Bash\n"
+            body += "\nUse Bash only for read-only git commands (`git status`, `git diff`, `git log`, `git show`).\n"
+        if name in CLAUDE_AGENT_SKILLS:
+            tools += f"skills: {CLAUDE_AGENT_SKILLS[name]}\n"
+        write_kit_text(stage / "agents" / source.name,
+                       f"---\nname: {meta['name']}\ndescription: {json.dumps(meta['description'])}\n"
+                       f"model: inherit\n{tools}---\n{body}")
+
+
+def manage_claude(config: Path | None, uninstall: bool, dry_run: bool) -> None:
+    validate()
+    home = (config or Path(os.getenv("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")).resolve()
+    paths = [Path("skills") / p.name for p in skill_dirs()]
+    paths.extend(Path("agents") / p.name for p in (ROOT / "agents").glob("*.md"))
+    paths.append(Path("rules") / f"{KIT_ID}.md")
+    changes = []
+    for rel in paths:
+        dest = home / rel
+        if dest.parent.is_symlink() or dest.is_symlink() or dest.parent.resolve() != dest.parent:
+            fail(f"Refusing linked Claude destination: {dest}")
+        if dest.exists():
+            if not (owned(dest) if rel.parent.name == "skills" else kit_marked_file(dest)):
+                if uninstall:
+                    continue
+                fail(f"Refusing to replace unrelated Claude content: {dest}")
+        elif uninstall:
+            continue
+        changes.append(rel)
+    action = "remove" if uninstall else "install"
+    if dry_run or not changes:
+        print(f"Claude Code {action} preview: {len(changes)} entries in {home}")
+        return
+    home.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(dir=home, prefix=".kit-"))
+    applied = []
+    try:
+        if not uninstall:
+            stage_claude(work)
+        for rel in changes:
+            dest = home / rel
+            backup = work / "previous" / rel
+            dest.parent.mkdir(exist_ok=True)
+            if dest.exists():
+                backup.parent.mkdir(parents=True, exist_ok=True)
+                dest.rename(backup)
+            applied.append(rel)
+            if not uninstall:
+                (work / rel).rename(dest)
+    except BaseException:
+        for rel in reversed(applied):
+            dest = home / rel
+            backup = work / "previous" / rel
+            if not uninstall and not (work / rel).exists():
+                dest.rename(work / rel)
+            if backup.exists():
+                backup.rename(dest)
+        shutil.rmtree(work)
+        raise
+    shutil.rmtree(work)
+    print(f"Claude Code {action} complete: {len(changes)} entries in {home}")
+
+
 def add_install_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--also-user-agents",
@@ -1027,6 +1122,10 @@ def main() -> None:
     rollback.add_argument("--cursor-home", type=Path)
     init = sub.add_parser("init-project")
     init.add_argument("target", type=Path)
+    for command in ("install-claude", "uninstall-claude"):
+        claude = sub.add_parser(command)
+        claude.add_argument("--claude-home", type=Path)
+        claude.add_argument("--dry-run", action="store_true")
     codex = sub.add_parser("install-codex")
     codex.add_argument("--codex-home", type=Path)
     codex.add_argument("--agents-home", type=Path)
@@ -1059,6 +1158,8 @@ def main() -> None:
         rollback_install(args.cursor_home)
     elif args.command == "init-project":
         init_project(args.target.resolve())
+    elif args.command in ("install-claude", "uninstall-claude"):
+        manage_claude(args.claude_home, args.command == "uninstall-claude", args.dry_run)
     elif args.command == "install-codex":
         install_codex(args.codex_home, args.agents_home, args.dry_run)
     elif args.command == "uninstall-codex":

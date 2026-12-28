@@ -2,7 +2,7 @@
 
 هذه نسخة شخصية من Engineering Kit. المصدر الأصلي هو [plugin-engineering-kit](https://github.com/mohamed-elshaer/plugin-engineering-kit) بترخيص MIT. ملف `LICENSE` وإشعار حقوق النشر محفوظان في `NOTICE.md`.
 
-العدة تساعد Cursor وCodex على العمل داخل مشروع قائم بأقل سياق ممكن، مع ذاكرة منفصلة لكل مشروع. التثبيت غير منفّذ هنا، ويحتاج موافقة صريحة قبل تشغيل أي سكربت تثبيت.
+العدة تساعد Cursor وCodex وClaude Code على العمل داخل مشروع قائم بأقل سياق ممكن، مع ذاكرة منفصلة لكل مشروع. لكل أداة أمر تثبيت مستقل.
 
 ## ماذا تفعل
 
@@ -45,7 +45,7 @@
 
 يمكن فرض الوضع يدوياً. العدة لا تبدّل النموذج تلقائياً.
 
-## Cursor وCodex
+## Cursor وCodex وClaude Code
 
 - Cursor: القواعد والوكلاء من إضافة محلية، والمهارات من مجلد المهارات. هذا هو أسلوب المستودع الأصلي.
 - Codex: التعليمات العامة من `AGENTS.md`، والمهارات من `.agents/skills` أو `~/.agents/skills`.
@@ -69,12 +69,16 @@ python3 scripts/measure_context.py
 ```bash
 python3 scripts/kit.py install --dry-run --cursor-home "$HOME/.cursor" --no-cursor-search
 python3 scripts/kit.py install-codex --dry-run
+python3 scripts/kit.py install-claude --dry-run
 ```
 
-التثبيت الفعلي، بعد الموافقة، يكتب فقط مسارات العدة:
+على ويندوز استخدم `python` بدل `python3`. احذف `--dry-run` من أمر الأداة المطلوبة للتثبيت أو التحديث. افتح جلسة Code محلية جديدة في Claude وجرّب `/senior-engineer-workflow`.
+
+مسارات التثبيت
 
 - `~/.cursor/plugins/local/mamdouh-engineering-kit/`
 - `~/.cursor/skills/mamdouh-engineering-kit/`
+- يستخدم Claude Code مجلدات `skills` و`agents` و`rules` داخل `~/.claude` ويترك `CLAUDE.md` كما هو.
 - عند طلب Codex: `~/.codex/AGENTS.md` إذا كان غائباً أو ملكاً للعدة، و`~/.agents/skills/mamdouh-engineering-kit/`
 - نسخة احتياطية تحت `~/.cursor/mamdouh-engineering-kit-backups/`
 
@@ -82,6 +86,7 @@ python3 scripts/kit.py install-codex --dry-run
 
 ```bash
 python3 scripts/kit.py rollback --cursor-home "$HOME/.cursor"
+python3 scripts/kit.py uninstall-claude
 python3 scripts/kit.py uninstall-codex
 python3 scripts/kit.py rollback-codex
 ```

@@ -2,11 +2,13 @@ Arabic README: [README.ar.md](README.ar.md). Personal adaptation of the MIT-lice
 
 # Senior Engineering Kit
 
-A Cursor toolkit for changing an existing system without inventing a new architecture, and for learning a repository before changing it.
+A toolkit for Cursor, Codex and Claude Code for changing an existing system without inventing a new architecture, and for learning a repository before changing it.
 
 The engineering rules follow the code that is open. Stack skills for ASP.NET Core, Vue 2.7, SQL Server, Flutter, NestJS, and Next.js are used only when those files are present. Any other language stays on the libraries already in the repository.
 
 Current version: `1.2.1`, recorded in [VERSION](VERSION).
+
+Choose your host in the [installation guide](INSTALLATION.md).
 
 ## Start here
 
